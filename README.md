@@ -36,8 +36,8 @@ See SECURITY_IMPLEMENTATION.md for MFA enrollment, session controls, encrypted s
 
 ## Planned
 
-Provider sandbox acceptance and live payment configuration, refunds, complete audit coverage, quotation line items/customer acceptance,
-individual quotation PDFs, notification delivery receipts and a REST API remain pending.
+Provider sandbox acceptance and live payment configuration, refunds, complete audit coverage,
+notification delivery receipts and a REST API remain pending.
 Provider adapters need credentials and live staging verification. See ROADMAP.md for the
 phased implementation plan and REMEDIATION.md for the current verified baseline.
 

@@ -79,8 +79,8 @@ are available. Basic warehouse inventory now has its own auditable stock ledger.
 
 Remaining extensions:
 
-- Generate individual quotation PDFs; invoice PDFs, reports and delivery proofs
-  are implemented. Agree statutory invoice numbering and finance requirements.
+- Quotation and invoice PDFs, reports and delivery proofs are implemented. Agree
+  statutory invoice numbering and finance requirements.
 - Extend document handling beyond delivery evidence where required.
 - Complete dedicated company/branch/department administration screens; these still
   use Django admin. Reconcile older architecture/database descriptions.

@@ -204,9 +204,9 @@ Recommended phases after the release fixes are committed:
 3. **Live customer/commercial services:** accept SendGrid/SMS delivery and recovery,
    verify Flutterwave/pawaPay sandbox flows, settle Odoo mappings/accountant sign-off,
    then enable services deliberately and renew the client demonstration deployment.
-4. **Business expansion:** quotation line items/PDF/acceptance; returns, partial/split
-   fulfillment and settlement/refund workflows; advanced warehouse/fleet functions;
-   REST API, offline/mobile features and BI according to confirmed business priorities.
+4. **Business expansion:** returns, partial/split fulfillment and settlement/refund
+   workflows; advanced warehouse/fleet functions; REST API, offline/mobile features
+   and BI according to confirmed business priorities.
 
 Kubernetes, microservices and a frontend framework rewrite are not prerequisites
 for this application's next useful release. Complete the operational baseline and
