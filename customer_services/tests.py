@@ -18,7 +18,7 @@ from core.test_helpers import booked_shipment
 from customers.models import Customer
 from operations.services import record_delivery_proof
 from payments.services import issue_invoice, void_invoice
-from quotations.workflows import transition_quote, update_quote
+from quotations.workflows import create_quote, transition_quote, update_quote
 from .models import CustomerAccess, CustomerNotification, DeliveryAttempt, NotificationPreference, PortalInvitation, RateBucket
 from .notifications import enqueue_event, recipient_for, render_delivery
 from .services import activate_customer, invite_customer, invitation_token, save_preferences, set_access
@@ -41,6 +41,24 @@ class CustomerServicesTests(TestCase):
     def preferences(self, **extra):
         return save_preferences(actor=self.user, data={"preferred_channel": "email", "sms_number": "", "sms_consent": False, "enabled": True,
             "quotation_updates": True, "shipment_updates": True, "delivery_updates": True, **extra})
+
+    @override_settings(QUOTATION_APPROVAL_THRESHOLDS={"UGX": "1000000", "USD": "1000"})
+    def approved_quote(self, customer=None):
+        """An approved offer that has not been converted, ready for a decision."""
+        customer = customer or self.customer
+        preparer = User.objects.create_user(
+            username=f"preparer-{customer.pk}", email=f"preparer-{customer.pk}@example.com",
+            is_staff=True, is_superuser=True,
+        )
+        quote = create_quote(actor=preparer, data={
+            "customer": customer, "pickup_location": "Kampala", "destination": "Entebbe",
+            "cargo_description": "Household goods", "weight": 10, "base_amount": 100,
+            "valid_until": timezone.localdate() + timedelta(days=14),
+        })
+        transition_quote(quote_id=quote.pk, actor=preparer, target="reviewed")
+        transition_quote(quote_id=quote.pk, actor=self.admin, target="approved")
+        quote.refresh_from_db()
+        return quote
 
     def proof(self, customer=None):
         shipment = booked_shipment(customer or self.customer, status="delivered")
@@ -128,6 +146,57 @@ class CustomerServicesTests(TestCase):
         self.assertContains(self.client.get(reverse("portal_shipments")), own.tracking_number)
         self.assertEqual(self.client.get(reverse("portal_shipment", args=[other.pk])).status_code, 404)
         self.assertEqual(self.client.get(reverse("portal_quote", args=[other.quote_id])).status_code, 404)
+
+    def test_customer_downloads_only_their_own_quotation_pdf(self):
+        own = booked_shipment(self.customer)
+        other = booked_shipment(self.other)
+        response = self.client.get(reverse("portal_quote_pdf", args=[own.quote_id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertEqual(response["Cache-Control"], "private, no-store")
+        self.assertEqual(self.client.get(reverse("portal_quote_pdf", args=[other.quote_id])).status_code, 404)
+
+    def test_customer_accepts_an_approved_quotation(self):
+        quote = self.approved_quote()
+        response = self.client.post(
+            reverse("portal_quote_decision", args=[quote.pk]),
+            {"decision": "accepted", "record_version": quote.version},
+        )
+        self.assertRedirects(response, reverse("portal_quote", args=[quote.pk]))
+        quote.refresh_from_db()
+        self.assertEqual(quote.customer_decision, "accepted")
+        self.assertEqual(quote.customer_decided_by, self.user)
+        self.assertTrue(AuditRecord.objects.filter(
+            quote=quote, action="customer_decision", actor=self.user
+        ).exists())
+
+    def test_customer_cannot_answer_another_customers_quotation(self):
+        other_quote = self.approved_quote(self.other)
+        response = self.client.post(
+            reverse("portal_quote_decision", args=[other_quote.pk]), {"decision": "accepted"}
+        )
+        self.assertEqual(response.status_code, 404)
+        other_quote.refresh_from_db()
+        self.assertEqual(other_quote.customer_decision, "")
+
+    def test_declining_requires_a_note_in_the_portal(self):
+        quote = self.approved_quote()
+        response = self.client.post(
+            reverse("portal_quote_decision", args=[quote.pk]), {"decision": "declined"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "why you are declining")
+        quote.refresh_from_db()
+        self.assertEqual(quote.customer_decision, "")
+
+    def test_decision_form_disappears_after_the_customer_answers(self):
+        quote = self.approved_quote()
+        self.client.post(
+            reverse("portal_quote_decision", args=[quote.pk]), {"decision": "accepted"}
+        )
+        response = self.client.get(reverse("portal_quote", args=[quote.pk]))
+        self.assertContains(response, "You accepted this quotation")
+        self.assertNotContains(response, "Send decision")
 
     def test_owned_invoice_and_proof_downloads_reject_other_customers(self):
         proof = self.proof()

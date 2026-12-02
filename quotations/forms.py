@@ -1,5 +1,22 @@
 from django import forms
-from .models import Quote
+from .models import Quote, QuoteLine
+
+
+LINE_WIDGETS = {
+    "description": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. Loading, documentation, packaging"}),
+    "quantity": forms.NumberInput(attrs={"class": "form-control", "min": 0.001, "step": 0.001}),
+    "unit": forms.TextInput(attrs={"class": "form-control", "placeholder": "hours, units, days"}),
+    "unit_price": forms.NumberInput(attrs={"class": "form-control", "min": 0, "step": 0.01}),
+}
+
+
+class QuoteLineForm(forms.ModelForm):
+    """One optional charge priced alongside the weight-based freight."""
+
+    class Meta:
+        model = QuoteLine
+        fields = ["description", "quantity", "unit", "unit_price"]
+        widgets = LINE_WIDGETS
 
 
 class QuoteForm(forms.ModelForm):

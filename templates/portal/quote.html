@@ -1,1 +1,38 @@
-{% extends "portal/base.html" %}{% block content %}{% include "portal/components/heading.html" %}<section class="portal-card"><div class="portal-section-heading"><h2>{{ quote.get_status_display }}</h2><a href="{% url 'portal_quotes' %}">All quotations</a></div><dl class="portal-facts"><div><dt>Pickup</dt><dd>{{ quote.pickup_location }}</dd></div><div><dt>Destination</dt><dd>{{ quote.destination }}</dd></div><div><dt>Cargo</dt><dd>{{ quote.cargo_description }}</dd></div><div><dt>Weight</dt><dd>{{ quote.weight }} kg</dd></div><div><dt>Price</dt><dd>{% if quote.total_amount %}{{ quote.currency }} {{ quote.total_amount }}{% else %}Pricing pending{% endif %}</dd></div><div><dt>Subtotal / tax</dt><dd>{{ quote.currency }} {{ quote.subtotal }} / {{ quote.tax_amount }}</dd></div><div><dt>Valid until</dt><dd>{{ quote.valid_until|date:"d M Y"|default:"Not set" }}</dd></div></dl><p class="small text-secondary">Quotation approval is NASIL's internal commercial approval. Contact our team to confirm acceptance or request changes.</p></section>{% endblock %}
+{% extends "portal/base.html" %}{% block content %}{% include "portal/components/heading.html" %}
+<section class="portal-card">
+    <div class="portal-section-heading"><h2>{{ quote.get_status_display }}</h2><a class="btn btn-primary" href="{% url 'portal_quote_pdf' quote.pk %}">Download quotation PDF</a></div>
+    <dl class="portal-facts">
+        <div><dt>Pickup</dt><dd>{{ quote.pickup_location }}</dd></div>
+        <div><dt>Destination</dt><dd>{{ quote.destination }}</dd></div>
+        <div><dt>Cargo</dt><dd>{{ quote.cargo_description }}</dd></div>
+        <div><dt>Weight</dt><dd>{{ quote.weight }} kg</dd></div>
+        <div><dt>Subtotal</dt><dd>{{ quote.currency }} {{ quote.subtotal }}</dd></div>
+        <div><dt>Tax</dt><dd>{{ quote.currency }} {{ quote.tax_amount }}</dd></div>
+        <div><dt>Total</dt><dd>{% if quote.total_amount %}{{ quote.currency }} {{ quote.total_amount }}{% else %}Pricing pending{% endif %}</dd></div>
+        <div><dt>Valid until</dt><dd>{{ quote.valid_until|date:"d M Y"|default:"Not set" }}</dd></div>
+    </dl>
+    <h3>Line items</h3>
+    <div class="table-responsive"><table class="table"><caption class="visually-hidden">Priced services on this quotation</caption>
+        <thead><tr><th scope="col">Description</th><th scope="col">Quantity</th><th scope="col">Unit price</th><th scope="col">Line total</th></tr></thead>
+        <tbody>{% for line in quote.lines.all %}<tr><td>{{ line.description }}</td><td>{{ line.quantity }} {{ line.unit|default:"unit" }}</td><td>{{ quote.currency }} {{ line.unit_price }}</td><td>{{ quote.currency }} {{ line.line_total }}</td></tr>{% empty %}<tr><td colspan="4">No additional charges.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if quote.customer_decision %}
+    <div class="alert {% if quote.customer_decision == 'accepted' %}alert-success{% else %}alert-warning{% endif %}">
+        You {{ quote.customer_decision }} this quotation on {{ quote.customer_decided_at|date:"d M Y, H:i" }}.
+        {% if quote.customer_decision_note %}<br>{{ quote.customer_decision_note }}{% endif %}
+    </div>
+    {% elif quote.is_expired %}
+    <div class="alert alert-warning">This quotation expired on {{ quote.valid_until|date:"d M Y" }}. Contact NASIL for a revised offer.</div>
+    {% elif decision_form %}
+    <h3>Your decision</h3>
+    <form method="post" action="{% url 'portal_quote_decision' quote.pk %}" class="portal-form">
+        {% csrf_token %}
+        <input type="hidden" name="record_version" value="{{ quote.version }}">
+        {% include "operations/components/form_fields.html" with form=decision_form %}
+        <button class="btn btn-primary" type="submit">Send decision</button>
+    </form>
+    {% else %}
+    <p class="small text-secondary">This quotation is being prepared by NASIL. You will be able to accept or decline it once it is approved.</p>
+    {% endif %}
+</section>
+{% endblock %}

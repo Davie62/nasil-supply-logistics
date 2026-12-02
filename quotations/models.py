@@ -1,9 +1,15 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from django.db import models
+from django.db.models import Sum
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from core.workflow_models import WorkflowModel
-from core.business_rules import calculate_price
+from django.utils import timezone
+from core.workflow_models import WorkflowChild, WorkflowModel
+from core.business_rules import calculate_price, decimal_value
 import uuid
+
+CUSTOMER_DECISION_CHOICES = (("accepted", "Accepted"), ("declined", "Declined"))
 
 class Quote(WorkflowModel):
     STATUS_CHOICES = (
@@ -40,6 +46,10 @@ class Quote(WorkflowModel):
     prepared_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="priced_quotes", editable=False)
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="approved_quotes", editable=False)
     approved_at = models.DateTimeField(null=True, blank=True, editable=False)
+    customer_decision = models.CharField(max_length=10, choices=CUSTOMER_DECISION_CHOICES, blank=True, default="", editable=False)
+    customer_decision_note = models.TextField(max_length=2000, blank=True, default="", editable=False)
+    customer_decided_at = models.DateTimeField(null=True, blank=True, editable=False)
+    customer_decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="customer_quote_decisions", editable=False)
 
     class Meta:
         permissions = [("approve_quote", "Can approve quotations"), ("approve_high_value_quote", "Can approve quotations above the configured threshold")]
@@ -61,7 +71,23 @@ class Quote(WorkflowModel):
         self.subtotal, self.tax_amount, self.total_amount = calculate_price(
             weight=self.weight, base_amount=self.base_amount, rate_per_kg=self.rate_per_kg,
             surcharge=self.surcharge, discount=self.discount, tax_rate=self.tax_rate,
+            line_total=self.line_items_total(),
         )
+
+    def line_items_total(self):
+        """Sum of priced service lines; unsaved quotations have none yet."""
+        if not self.pk:
+            return Decimal("0")
+        return self.lines.aggregate(value=Sum("line_total"))["value"] or Decimal("0")
+
+    @property
+    def is_expired(self):
+        return bool(self.valid_until and self.valid_until < timezone.localdate())
+
+    @property
+    def is_open_for_customer_decision(self):
+        """Only an approved, unexpired offer can be answered once."""
+        return self.status == "approved" and not self.customer_decision and not self.is_expired
 
     def save(self, *args, **kwargs):
         if not self.quote_number:
@@ -70,3 +96,35 @@ class Quote(WorkflowModel):
 
     def __str__(self):
         return f"{self.quote_number} - {self.customer.full_name}"
+
+
+class QuoteLine(WorkflowChild):
+    """Optional priced service added on top of the weight-based freight charge."""
+
+    quote = models.ForeignKey(Quote, on_delete=models.PROTECT, related_name="lines")
+    position = models.PositiveSmallIntegerField(default=0)
+    description = models.CharField(max_length=255)
+    quantity = models.DecimalField(max_digits=15, decimal_places=3, default=1)
+    unit = models.CharField(max_length=30, blank=True)
+    unit_price = models.DecimalField(max_digits=15, decimal_places=2)
+    line_total = models.DecimalField(max_digits=15, decimal_places=2, default=0, editable=False)
+
+    class Meta:
+        ordering = ["position", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0, unit_price__gte=0, line_total__gte=0),
+                name="quote_line_valid_amounts",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        self.quantity = decimal_value(self.quantity, "Quantity", Decimal("0.001"))
+        self.unit_price = decimal_value(self.unit_price, "Unit price")
+        self.line_total = (self.quantity * self.unit_price).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+
+    def __str__(self):
+        return self.description

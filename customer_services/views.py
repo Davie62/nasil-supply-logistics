@@ -17,9 +17,11 @@ from operations.models import DeliveryProof
 from operations.querysets import paginate, search
 from operations.services import event
 from payments.models import Invoice
+from quotations.exports import quotation_pdf_response
 from quotations.models import Quote
+from quotations.workflows import record_customer_decision
 from shipments.models import Shipment
-from .forms import ActivationForm, PortalLoginForm, PortalPasswordResetForm, PreferenceForm
+from .forms import ActivationForm, PortalLoginForm, PortalPasswordResetForm, PreferenceForm, QuotationDecisionForm
 from .models import CustomerNotification, NotificationPreference
 from .notifications import recipient_for
 from .security import allow_request, authenticate_portal, customer_required, private_response
@@ -113,8 +115,43 @@ def quotation_list(request):
 @customer_required
 @require_GET
 def quotation_detail(request, pk):
+    quote = get_object_or_404(Quote.objects.prefetch_related("lines").filter(customer=request.customer), pk=pk)
+    return render(request, "portal/quote.html", {
+        "title": quote.quote_number, "quote": quote,
+        "decision_form": QuotationDecisionForm() if quote.is_open_for_customer_decision else None,
+    })
+
+
+@customer_required
+@require_http_methods(["POST"])
+def quotation_decision(request, pk):
     quote = get_object_or_404(Quote.objects.filter(customer=request.customer), pk=pk)
-    return render(request, "portal/quote.html", {"title": quote.quote_number, "quote": quote})
+    form = QuotationDecisionForm(request.POST)
+    if form.is_valid():
+        raw_version = request.POST.get("record_version")
+        try:
+            record_customer_decision(
+                quote_id=quote.pk, customer_id=request.customer.pk, actor=request.user,
+                decision=form.cleaned_data["decision"], note=form.cleaned_data["note"],
+                expected_version=int(raw_version) if raw_version else None,
+            )
+        except ValidationError as error:
+            form.add_error(None, error.messages)
+        else:
+            messages.success(request, "Thank you. Your decision has been recorded.")
+            return redirect("portal_quote", pk=pk)
+    return render(request, "portal/quote.html", {
+        "title": quote.quote_number, "quote": quote,
+        "decision_form": form,
+    })
+
+
+@customer_required
+@require_GET
+def quotation_pdf(request, pk):
+    quote = get_object_or_404(Quote.objects.prefetch_related("lines").filter(customer=request.customer), pk=pk)
+    record = event(request.user, "quote", quote.pk, "quotation_downloaded", reference=quote.quote_number)
+    return quotation_pdf_response(quote, record.reference)
 
 
 @customer_required

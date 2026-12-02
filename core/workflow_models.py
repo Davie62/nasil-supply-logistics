@@ -35,6 +35,27 @@ class WorkflowModel(models.Model):
             return super().save(*args, **kwargs)
 
 
+class WorkflowChild(models.Model):
+    """Line items whose lifecycle is owned by a parent workflow record.
+
+    The parent service calls ``workflow_save`` on the child after locking the
+    parent, so a line can never be written on its own or outside an audit trail.
+    """
+
+    objects = WorkflowQuerySet.as_manager()
+    version = models.PositiveIntegerField(default=0, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if not getattr(self, "_workflow_write", False):
+            raise ValidationError("Use the parent workflow to save this line item.")
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
 def workflow_save(instance, actor, action, reason=""):
     instance._workflow_write = True
     instance._audit_actor = actor

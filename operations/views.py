@@ -28,11 +28,11 @@ def action(name, label, pk=None):
     return {"url": reverse(name, args=[pk] if pk is not None else []), "label": label}
 
 
-def detail(request, *, title, fields, actions=(), audit=None, **context):
+def detail(request, *, title, fields, actions=(), audit=None, template="operations/detail.html", **context):
     if audit is not None:
         page, paging = paginate(request, audit)
         context.update(audit_records=page, **paging)
-    return render(request, "operations/detail.html", {"title": title, "fields": fields, "actions": actions, **context})
+    return render(request, template, {"title": title, "fields": fields, "actions": actions, **context})
 
 
 @staff_permission_required("quotations.view_quote")
@@ -42,9 +42,11 @@ def quotation_detail(request, pk):
     actions = []
     if request.user.has_perm("quotations.change_quote") or request.user.has_perm("quotations.approve_quote"):
         actions.append(action("quotation_update", "Manage quotation", pk))
+    actions.append(action("quotation_pdf", "Download PDF", pk))
     if request.user.has_perm("shipments.view_shipment") and hasattr(quote, "shipment"):
         actions.append(action("shipment_detail", "View shipment", quote.shipment.pk))
-    return detail(request, title=quote.quote_number, back_url="quotation_list", actions=actions, audit=quote.audit_records.all(), fields=[
+    return detail(request, title=quote.quote_number, back_url="quotation_list", actions=actions, audit=quote.audit_records.all(), template="quotations/detail.html",
+        quote_lines=quote.lines.all(), fields=[
         ("Customer", quote.customer.full_name), ("Status", quote.get_status_display()), ("Service", quote.service or "Not assigned"),
         ("Pickup", quote.pickup_location), ("Destination", quote.destination), ("Cargo", quote.cargo_description),
         ("Weight (kg)", quote.weight), ("Trade scope", quote.get_trade_type_display()), ("Currency", quote.currency),
@@ -52,6 +54,8 @@ def quotation_detail(request, pk):
         ("Discount", quote.discount), ("Subtotal", quote.subtotal), ("Tax", quote.tax_amount), ("Total", quote.total_amount),
         ("Valid until", quote.valid_until), ("Preparer", quote.prepared_by or "Legacy / public"),
         ("Approved by", quote.approved_by or "Not verified"), ("Approved at", quote.approved_at),
+        ("Customer decision", quote.get_customer_decision_display() or "Awaiting customer"),
+        ("Customer note", quote.customer_decision_note or "—"), ("Customer decided at", quote.customer_decided_at),
         ("Created", quote.created_at), ("Updated", quote.updated_at),
     ])
 

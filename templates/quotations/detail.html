@@ -1,0 +1,12 @@
+{% extends "operations/detail.html" %}
+{% block record_extra %}
+{% if quote_lines %}
+<section class="card workflow-page mt-4">
+    <div class="card-header workflow-header"><div><span class="eyebrow">PRICING</span><h2>Line items</h2><p>Optional charges priced alongside the weight-based freight.</p></div></div>
+    <div class="workflow-table-wrap"><table class="workflow-table"><caption class="visually-hidden">Quotation line items</caption>
+        <thead><tr><th scope="col">Description</th><th scope="col">Quantity</th><th scope="col">Unit</th><th scope="col">Unit price</th><th scope="col">Line total</th></tr></thead>
+        <tbody>{% for line in quote_lines %}<tr><td>{{ line.description }}</td><td>{{ line.quantity }}</td><td>{{ line.unit|default:"unit" }}</td><td>{{ line.unit_price }}</td><td>{{ line.line_total }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endif %}
+{% endblock %}

@@ -46,6 +46,19 @@ class VerificationForm(StyledFormMixin, forms.Form):
         widget=forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "one-time-code", "maxlength": "6", "pattern": "[0-9]{6}"}))
 
 
+class QuotationDecisionForm(StyledFormMixin, forms.Form):
+    """Customer answer to an approved quotation."""
+
+    decision = forms.ChoiceField(
+        choices=(("accepted", "Accept this quotation"), ("declined", "Decline and request changes")),
+        widget=forms.RadioSelect,
+    )
+    note = forms.CharField(
+        required=False, max_length=2000, label="Note",
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Optional for acceptance; required when declining."}),
+    )
+
+
 class PreferenceForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = NotificationPreference

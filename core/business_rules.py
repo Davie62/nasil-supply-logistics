@@ -44,16 +44,18 @@ def decimal_value(value, label, minimum=Decimal("0")):
     return number
 
 
-def calculate_price(*, weight, base_amount, rate_per_kg, surcharge, discount, tax_rate):
+def calculate_price(*, weight, base_amount, rate_per_kg, surcharge, discount, tax_rate, line_total=Decimal("0")):
     weight = decimal_value(weight, "Weight", Decimal("0.01"))
     base = decimal_value(base_amount, "Base amount")
     rate = decimal_value(rate_per_kg, "Rate per kg")
     extra = decimal_value(surcharge, "Surcharge")
     reduction = decimal_value(discount, "Discount")
     tax = decimal_value(tax_rate, "Tax rate")
+    # Priced service lines sit alongside the weight-based freight charge.
+    lines = decimal_value(line_total, "Line items total")
     if tax > 100:
         raise ValidationError("Tax rate cannot exceed 100 percent.")
-    subtotal = (base + weight * rate + extra - reduction).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    subtotal = (base + weight * rate + lines + extra - reduction).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     if subtotal < 0:
         raise ValidationError("Discount cannot exceed the charges.")
     tax_amount = (subtotal * tax / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -92,4 +94,6 @@ def validate_commercial_terms(quote):
 def validate_convertible(quote):
     if quote.status != "approved" or not quote.approved_at or not quote.approved_by_id:
         raise ValidationError("Only a quotation approved through the approval workflow can become a shipment.")
+    if quote.customer_decision == "declined":
+        raise ValidationError("The customer declined this quotation. Revise and re-approve it first.")
     validate_commercial_terms(quote)

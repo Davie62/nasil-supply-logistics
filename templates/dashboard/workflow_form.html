@@ -11,6 +11,13 @@
     </form>
 </section>
 {% if workflow_record %}
+{% if line_form %}
+<section class="card workflow-page mt-4">
+    <div class="card-header workflow-header"><div><span class="eyebrow">PRICING</span><h2>Line items</h2><p>Optional charges added to the weight-based freight. Lines lock when the quotation is approved.</p></div></div>
+    {% if quote_lines %}<div class="workflow-table-wrap"><table class="workflow-table"><caption class="visually-hidden">Current line items</caption><thead><tr><th scope="col">Description</th><th scope="col">Quantity</th><th scope="col">Unit</th><th scope="col">Unit price</th><th scope="col">Line total</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>{% for line in quote_lines %}<tr><td>{{ line.description }}</td><td>{{ line.quantity }}</td><td>{{ line.unit|default:"unit" }}</td><td>{{ line.unit_price }}</td><td>{{ line.line_total }}</td><td><form method="post">{% csrf_token %}<input type="hidden" name="record_version" value="{{ workflow_record.version }}"><input type="hidden" name="line_action" value="remove"><input type="hidden" name="line_id" value="{{ line.pk }}"><button class="workflow-button secondary" type="submit" data-confirm-message="Remove this line and reprice the quotation?">Remove</button></form></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+    <form method="post" class="workflow-form">{% csrf_token %}<input type="hidden" name="record_version" value="{{ workflow_record.version }}"><input type="hidden" name="line_action" value="add">{% include "operations/components/form_fields.html" with form=line_form %}<button class="workflow-button" type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add line</button></form>
+</section>
+{% endif %}
 <section class="card workflow-page mt-4">
     <div class="card-header workflow-header"><div><span class="eyebrow">WORKFLOW</span><h2>{{ workflow_record.get_status_display }}</h2>{% if workflow_record.currency %}<p>{{ workflow_record.currency }} {{ workflow_record.total_amount }} · Subtotal {{ workflow_record.subtotal }} · Tax {{ workflow_record.tax_amount }} · Valid until {{ workflow_record.valid_until|default:"Not set" }}</p>{% endif %}</div></div>
     {% if workflow_errors %}<div class="alert alert-danger m-3" role="alert">{% for error in workflow_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
