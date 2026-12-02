@@ -13,7 +13,7 @@ from accounts.models import User
 from customers.models import Customer
 from operations.models import OperationsEvent
 from shipments.workflows import convert_quote_to_shipment
-from .models import Quote, QuoteLine
+from .models import Quote, QuoteLine, QuoteRevision
 from .workflows import (
     create_quote, record_customer_decision, remove_quote_line, save_quote_line,
     transition_quote, update_quote,
@@ -257,3 +257,90 @@ class CustomerDecisionWorkflowTests(TestCase):
         self.quote.refresh_from_db()
         self.assertEqual(self.quote.customer_decision, "")
         self.assertIsNone(self.quote.customer_decided_at)
+
+
+@override_settings(QUOTATION_APPROVAL_THRESHOLDS={"UGX": "1000000", "USD": "1000"})
+class QuoteRevisionWorkflowTests(TestCase):
+    """Every approval preserves the exact terms the customer was shown."""
+
+    def setUp(self):
+        self.maker = User.objects.create_user(
+            username="revision-maker", email="revision-maker@example.com",
+            password="Strong-password-123", is_staff=True,
+        )
+        self.maker.user_permissions.add(
+            *Permission.objects.filter(content_type__app_label="quotations")
+        )
+        self.approver = User.objects.create_user(
+            username="revision-approver", email="revision-approver@example.com",
+            password="Strong-password-123", is_staff=True, is_superuser=True,
+        )
+        self.customer = Customer.objects.create(
+            full_name="Revision Customer", email="revision@example.com", phone="+256700000006"
+        )
+        self.quote = create_quote(actor=self.maker, data={
+            "customer": self.customer, "pickup_location": "Kampala",
+            "destination": "Arua", "cargo_description": "Steel",
+            "weight": 10, "base_amount": 100, "rate_per_kg": 2,
+            "valid_until": timezone.localdate() + timedelta(days=30),
+        })
+
+    def approve(self):
+        transition_quote(quote_id=self.quote.pk, actor=self.maker, target="reviewed")
+        transition_quote(quote_id=self.quote.pk, actor=self.approver, target="approved")
+        self.quote.refresh_from_db()
+
+    def test_approval_freezes_a_revision_with_lines(self):
+        save_quote_line(
+            actor=self.maker, quote_id=self.quote.pk, expected_version=self.quote.version,
+            data={"description": "Loading", "quantity": 2, "unit": "hours", "unit_price": 25},
+        )
+        self.quote.refresh_from_db()
+        self.approve()
+        revision = self.quote.revisions.get()
+        self.assertEqual(revision.number, 1)
+        self.assertEqual(revision.total_amount, Decimal("170.00"))
+        self.assertEqual(revision.snapshot["total_amount"], "170.00")
+        self.assertEqual(revision.snapshot["lines"][0]["description"], "Loading")
+        self.assertEqual(revision.created_by, self.approver)
+
+    def test_reapproval_after_reopen_keeps_prior_terms(self):
+        self.approve()
+        transition_quote(
+            quote_id=self.quote.pk, actor=self.approver, target="reviewed",
+            reason="Customer requested a revised rate",
+        )
+        self.quote.refresh_from_db()
+        update_quote(
+            quote_id=self.quote.pk, actor=self.maker,
+            data={"base_amount": 200}, expected_version=self.quote.version,
+        )
+        self.quote.refresh_from_db()
+        self.approve()
+        revisions = list(self.quote.revisions.order_by("number"))
+        self.assertEqual([revision.number for revision in revisions], [1, 2])
+        self.assertEqual(revisions[0].total_amount, Decimal("120.00"))
+        self.assertEqual(revisions[1].total_amount, Decimal("220.00"))
+
+    def test_revision_history_is_immutable(self):
+        self.approve()
+        revision = self.quote.revisions.get()
+        revision.total_amount = Decimal("1.00")
+        with self.assertRaises(ValidationError):
+            revision.save()
+        with self.assertRaises(ValidationError):
+            revision.delete()
+        with self.assertRaises(ValidationError):
+            QuoteRevision.objects.filter(pk=revision.pk).update(total_amount=1)
+        with self.assertRaises(ValidationError):
+            QuoteRevision.objects.filter(pk=revision.pk).delete()
+
+    def test_direct_line_delete_is_blocked(self):
+        quote = save_quote_line(
+            actor=self.maker, quote_id=self.quote.pk, expected_version=self.quote.version,
+            data={"description": "Packaging", "quantity": 1, "unit_price": 10},
+        )
+        line = quote.lines.get()
+        with self.assertRaises(ValidationError):
+            line.delete()
+        self.assertTrue(QuoteLine.objects.filter(pk=line.pk).exists())

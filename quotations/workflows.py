@@ -1,11 +1,12 @@
 """Only staff workflow entry points may prepare or approve quotations."""
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 
 from core.business_rules import QUOTE_TRANSITIONS, require_permission, validate_approval, validate_transition, validate_version
-from core.workflow_models import workflow_save
-from .models import Quote, QuoteLine
+from core.workflow_models import workflow_delete, workflow_save
+from .models import Quote, QuoteLine, QuoteRevision
 
 
 EDITABLE_FIELDS = {
@@ -54,6 +55,16 @@ def clear_customer_decision(quote):
     quote.customer_decision_note = ""
     quote.customer_decided_at = None
     quote.customer_decided_by = None
+
+
+def create_revision(quote, actor, reason):
+    """Freeze the approved terms so later edits cannot rewrite history."""
+    highest = quote.revisions.aggregate(value=Max("number"))["value"] or 0
+    return QuoteRevision.objects.create(
+        quote=quote, number=highest + 1, reason=reason,
+        currency=quote.currency, total_amount=quote.total_amount,
+        snapshot=quote.snapshot(), created_by=actor,
+    )
 
 
 @transaction.atomic
@@ -136,7 +147,7 @@ def remove_quote_line(*, actor, quote_id, line_id, expected_version=None):
     if not line:
         raise ValidationError("That line no longer exists. Reload the quotation.")
     description = line.description
-    line.delete()
+    workflow_delete(line)
     refresh_totals(quote, actor, f"Removed line: {description}")
     return quote
 
@@ -164,4 +175,6 @@ def transition_quote(*, quote_id, actor, target, reason="", expected_version=Non
         clear_customer_decision(quote)
     quote.status = target
     workflow_save(quote, actor, "status_changed", reason)
+    if target == "approved":
+        create_revision(quote, actor, reason or "Approved quotation")
     return quote

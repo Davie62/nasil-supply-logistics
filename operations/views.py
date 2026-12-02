@@ -46,7 +46,7 @@ def quotation_detail(request, pk):
     if request.user.has_perm("shipments.view_shipment") and hasattr(quote, "shipment"):
         actions.append(action("shipment_detail", "View shipment", quote.shipment.pk))
     return detail(request, title=quote.quote_number, back_url="quotation_list", actions=actions, audit=quote.audit_records.all(), template="quotations/detail.html",
-        quote_lines=quote.lines.all(), fields=[
+        quote_lines=quote.lines.all(), quote_revisions=quote.revisions.all(), fields=[
         ("Customer", quote.customer.full_name), ("Status", quote.get_status_display()), ("Service", quote.service or "Not assigned"),
         ("Pickup", quote.pickup_location), ("Destination", quote.destination), ("Cargo", quote.cargo_description),
         ("Weight (kg)", quote.weight), ("Trade scope", quote.get_trade_type_display()), ("Currency", quote.currency),

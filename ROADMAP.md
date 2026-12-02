@@ -54,7 +54,8 @@ Remaining:
 
 - Define and document the role/action matrix, branch ownership policy and separate
   quotation approval authority across all modules. Review pre-existing grants.
-- Add quotation line items and customer acceptance when their requirements are agreed.
+- Quotation line items, individual PDFs, immutable approval revisions and customer
+  accept/decline are implemented; agree richer negotiation and expiry-reminder requirements.
 - Require future integrations to reuse the implemented workflow services.
 - Extend numeric/relationship checks to other business modules as needed.
 - Extend audit coverage beyond quotations/shipments; define retention and stronger

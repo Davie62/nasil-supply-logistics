@@ -22,7 +22,9 @@ The executable ORM models live in `quotations/models.py`, `shipments/models.py`,
 
 | Model | Fields and guarantees |
 | --- | --- |
-| `Quote` | Customer, route, service, cargo and positive weight; local/international scope; currency; base price, weight rate, surcharge, discount, tax percentage; calculated subtotal/tax/total; validity date; status; creator, preparer, approver and approval timestamp; creation/update timestamps and version. |
+| `Quote` | Customer, route, service, cargo and positive weight; local/international scope; currency; base price, weight rate, surcharge, discount, tax percentage; calculated subtotal/tax/total; validity date; status; creator, preparer, approver and approval timestamp; customer decision, note, decider and decision timestamp; creation/update timestamps and version. |
+| `QuoteLine` | Optional priced service attached to a quotation; description, positive quantity, unit, unit price and calculated line total. Lines are frozen with the quotation and written only through its workflow. |
+| `QuoteRevision` | Immutable commercial snapshot taken at each approval: revision number, total, currency, reason, full terms and line items, approver and timestamp. |
 | `Shipment` | Unique tracking number; protected one-to-one quotation; carrier, current location and ETA; pending/in-transit/delivered/cancelled status; dispatch, delivery and cancellation timestamps; creator and version. |
 | `AuditRecord` | Protected quotation/shipment links; actor plus retained username snapshot; action, previous/new statuses, reason, changed-field before/after JSON, object version and event timestamp. `shipment.history` exposes all shipment events; `quote.audit_records` includes quotation and linked conversion/shipment events. |
 
@@ -51,15 +53,15 @@ class AuditRecord(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 ```
 
-Pricing is aggregate pricing rather than a line-item/invoice ledger:
+Pricing combines the weight-based freight charge with optional service lines:
 
 ```python
-subtotal = round_money(base_amount + weight * rate_per_kg + surcharge - discount)
+subtotal = round_money(base_amount + weight * rate_per_kg + line_total + surcharge - discount)
 tax_amount = round_money(subtotal * tax_rate / 100)
 total_amount = subtotal + tax_amount
 ```
 
-`round_money` uses Decimal with ROUND_HALF_UP to two decimal places. Cargo value is the declared value of the goods, separate from freight pricing. No tax rate is assumed: authorized preparers supply the applicable rate.
+`line_total` is the sum of the quotation's stored service lines, each rounded to cents. `round_money` uses Decimal with ROUND_HALF_UP to two decimal places. Cargo value is the declared value of the goods, separate from freight pricing. No tax rate is assumed: authorized preparers supply the applicable rate.
 
 ## Workflows and examples
 
@@ -72,7 +74,9 @@ reviewed -> pending
 approved -> reviewed (reason required; clears approval; only before conversion)
 ```
 
-Approval requires a positive price, a validity date of today or later, configured policy, and a different authorized approver. Approved terms cannot be edited. Converted quotations cannot be edited or reopened.
+Approval requires a positive price, a validity date of today or later, configured policy, and a different authorized approver. Each approval writes an immutable `QuoteRevision` snapshot, so reopening and re-approving preserves every earlier offer. Approved terms cannot be edited. Converted quotations cannot be edited or reopened. Line items may be added, changed, or removed only while the quotation is pending or reviewed and before any shipment, invoice, or order exists.
+
+The owning customer may accept or decline an approved, unexpired quotation once through the portal. Declining requires a note. A declined quotation cannot become a shipment, invoice, or order; staff must reopen it, revise the terms, and approve the new revision. Reopening clears the previous customer answer so consent never carries over to changed terms. Customer decisions and revisions are recorded in the quotation audit history.
 
 ```python
 from decimal import Decimal

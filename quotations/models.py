@@ -11,6 +11,20 @@ import uuid
 
 CUSTOMER_DECISION_CHOICES = (("accepted", "Accepted"), ("declined", "Declined"))
 
+
+class RevisionQuerySet(models.QuerySet):
+    """Revision history is evidence, never editable state."""
+
+    def update(self, **kwargs):
+        raise ValidationError("Quotation revisions are immutable.")
+
+    def delete(self):
+        raise ValidationError("Quotation revisions are retained.")
+
+    def bulk_update(self, *args, **kwargs):
+        raise ValidationError("Quotation revisions are immutable.")
+
+
 class Quote(WorkflowModel):
     STATUS_CHOICES = (
         ('pending', 'Pending'),
@@ -89,6 +103,43 @@ class Quote(WorkflowModel):
         """Only an approved, unexpired offer can be answered once."""
         return self.status == "approved" and not self.customer_decision and not self.is_expired
 
+    def snapshot(self):
+        """Commercial terms frozen at approval for revision history."""
+        return {
+            "quote_number": self.quote_number,
+            "customer_id": self.customer_id,
+            "customer_name": self.customer.full_name,
+            "service": self.service.name if self.service else "",
+            "pickup_location": self.pickup_location,
+            "destination": self.destination,
+            "transport_mode": self.transport_mode or "",
+            "cargo_description": self.cargo_description,
+            "cargo_value": str(self.cargo_value) if self.cargo_value is not None else None,
+            "special_instructions": self.special_instructions or "",
+            "trade_type": self.trade_type,
+            "currency": self.currency,
+            "weight": str(self.weight),
+            "base_amount": str(self.base_amount),
+            "rate_per_kg": str(self.rate_per_kg),
+            "surcharge": str(self.surcharge),
+            "discount": str(self.discount),
+            "tax_rate": str(self.tax_rate),
+            "subtotal": str(self.subtotal),
+            "tax_amount": str(self.tax_amount),
+            "total_amount": str(self.total_amount),
+            "valid_until": self.valid_until.isoformat() if self.valid_until else None,
+            "lines": [
+                {
+                    "description": line.description,
+                    "quantity": str(line.quantity),
+                    "unit": line.unit,
+                    "unit_price": str(line.unit_price),
+                    "line_total": str(line.line_total),
+                }
+                for line in self.lines.all()
+            ],
+        }
+
     def save(self, *args, **kwargs):
         if not self.quote_number:
             self.quote_number = f"QT-{uuid.uuid4().hex[:8].upper()}"
@@ -128,3 +179,42 @@ class QuoteLine(WorkflowChild):
 
     def __str__(self):
         return self.description
+
+
+class QuoteRevision(models.Model):
+    """Immutable copy of the terms presented at each approval.
+
+    A revised quotation keeps every prior offer, so the version a customer
+    accepted or declined can always be reconstructed.
+    """
+
+    objects = RevisionQuerySet.as_manager()
+
+    quote = models.ForeignKey(Quote, on_delete=models.PROTECT, related_name="revisions")
+    number = models.PositiveIntegerField()
+    reason = models.CharField(max_length=255)
+    currency = models.CharField(max_length=3)
+    total_amount = models.DecimalField(max_digits=15, decimal_places=2)
+    snapshot = models.JSONField()
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-number"]
+        constraints = [
+            models.UniqueConstraint(fields=["quote", "number"], name="quote_revision_unique_number"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ValidationError("Quotation revisions are immutable.")
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Quotation revisions are retained.")
+
+    def __str__(self):
+        return f"{self.quote.quote_number} revision {self.number}"

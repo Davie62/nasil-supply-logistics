@@ -9,4 +9,13 @@
     </table></div>
 </section>
 {% endif %}
+{% if quote_revisions %}
+<section class="card workflow-page mt-4">
+    <div class="card-header workflow-header"><div><span class="eyebrow">HISTORY</span><h2>Approved revisions</h2><p>Each approval freezes the terms presented to the customer.</p></div></div>
+    <div class="workflow-table-wrap"><table class="workflow-table"><caption class="visually-hidden">Approved quotation revisions</caption>
+        <thead><tr><th scope="col">Revision</th><th scope="col">Total</th><th scope="col">Lines</th><th scope="col">Valid until</th><th scope="col">Reason</th><th scope="col">Approved</th></tr></thead>
+        <tbody>{% for revision in quote_revisions %}<tr><td>#{{ revision.number }}</td><td>{{ revision.currency }} {{ revision.total_amount }}</td><td>{{ revision.snapshot.lines|length }}</td><td>{{ revision.snapshot.valid_until|default:"Not set" }}</td><td>{{ revision.reason }}</td><td>{{ revision.created_at|date:"d M Y, H:i" }}{% if revision.created_by %} by {{ revision.created_by }}{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endif %}
 {% endblock %}

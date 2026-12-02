@@ -55,6 +55,11 @@ class WorkflowChild(models.Model):
         self.full_clean()
         return super().save(*args, **kwargs)
 
+    def delete(self, *args, **kwargs):
+        if not getattr(self, "_workflow_write", False):
+            raise ValidationError("Use the parent workflow to delete this line item.")
+        return super().delete(*args, **kwargs)
+
 
 def workflow_save(instance, actor, action, reason=""):
     instance._workflow_write = True
@@ -67,3 +72,12 @@ def workflow_save(instance, actor, action, reason=""):
     finally:
         for attribute in ("_workflow_write", "_audit_actor", "_audit_action", "_audit_reason"):
             instance.__dict__.pop(attribute, None)
+
+
+def workflow_delete(instance):
+    """Delete a child only through the service that owns its parent."""
+    instance._workflow_write = True
+    try:
+        instance.delete()
+    finally:
+        instance.__dict__.pop("_workflow_write", None)
