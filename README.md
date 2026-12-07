@@ -116,5 +116,6 @@ python -m ruff check .
 
 The PostgreSQL concurrency tests skip on SQLite. Run the same suite against a
 separate PostgreSQL test database before production; the database user needs
-permission to create a test database. Production configuration and operations are
-documented in DEPLOYMENT.md.
+permission to create a test database. The exact command, expected output and failure
+handling are in [CONCURRENCY_VERIFICATION.md](CONCURRENCY_VERIFICATION.md).
+Production configuration and operations are documented in DEPLOYMENT.md.
