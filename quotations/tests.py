@@ -197,9 +197,29 @@ class CustomerDecisionWorkflowTests(TestCase):
         self.assertEqual(self.quote.customer_decision, "accepted")
         self.assertEqual(self.quote.customer_decided_by, self.customer_user)
         self.assertIsNotNone(self.quote.customer_decided_at)
+        self.assertEqual(self.quote.customer_decision_revision.number, 1)
         audit = self.quote.audit_records.order_by("-pk").first()
         self.assertEqual(audit.action, "customer_decision")
         self.assertEqual(audit.actor, self.customer_user)
+
+    def test_decision_points_at_the_revision_the_customer_answered(self):
+        self.decide()
+        transition_quote(
+            quote_id=self.quote.pk, actor=self.approver, target="reviewed",
+            reason="Customer asked for a revised rate",
+        )
+        self.quote.refresh_from_db()
+        update_quote(
+            quote_id=self.quote.pk, actor=self.maker, data={"base_amount": 150},
+            expected_version=self.quote.version,
+        )
+        self.quote.refresh_from_db()
+        transition_quote(quote_id=self.quote.pk, actor=self.approver, target="approved")
+        self.quote.refresh_from_db()
+        self.decide()
+        self.quote.refresh_from_db()
+        self.assertEqual(self.quote.customer_decision_revision.number, 2)
+        self.assertEqual(self.quote.customer_decision_revision.total_amount, Decimal("170.00"))
 
     def test_declining_requires_a_note(self):
         with self.assertRaisesMessage(ValidationError, "why you are declining"):
@@ -257,6 +277,7 @@ class CustomerDecisionWorkflowTests(TestCase):
         self.quote.refresh_from_db()
         self.assertEqual(self.quote.customer_decision, "")
         self.assertIsNone(self.quote.customer_decided_at)
+        self.assertIsNone(self.quote.customer_decision_revision)
 
 
 @override_settings(QUOTATION_APPROVAL_THRESHOLDS={"UGX": "1000000", "USD": "1000"})

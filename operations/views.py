@@ -56,6 +56,7 @@ def quotation_detail(request, pk):
         ("Approved by", quote.approved_by or "Not verified"), ("Approved at", quote.approved_at),
         ("Customer decision", quote.get_customer_decision_display() or "Awaiting customer"),
         ("Customer note", quote.customer_decision_note or "—"), ("Customer decided at", quote.customer_decided_at),
+        ("Customer decision revision", f"#{quote.customer_decision_revision.number}" if quote.customer_decision_revision_id else "—"),
         ("Created", quote.created_at), ("Updated", quote.updated_at),
     ])
 

@@ -18,7 +18,7 @@
     </table></div>
     {% if quote.customer_decision %}
     <div class="alert {% if quote.customer_decision == 'accepted' %}alert-success{% else %}alert-warning{% endif %}">
-        You {{ quote.customer_decision }} this quotation on {{ quote.customer_decided_at|date:"d M Y, H:i" }}.
+        You {{ quote.customer_decision }} this quotation on {{ quote.customer_decided_at|date:"d M Y, H:i" }}{% if quote.customer_decision_revision %} (revision #{{ quote.customer_decision_revision.number }}){% endif %}.
         {% if quote.customer_decision_note %}<br>{{ quote.customer_decision_note }}{% endif %}
     </div>
     {% elif quote.is_expired %}

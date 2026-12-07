@@ -64,6 +64,11 @@ class Quote(WorkflowModel):
     customer_decision_note = models.TextField(max_length=2000, blank=True, default="", editable=False)
     customer_decided_at = models.DateTimeField(null=True, blank=True, editable=False)
     customer_decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="customer_quote_decisions", editable=False)
+    customer_decision_revision = models.ForeignKey(
+        "QuoteRevision", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="customer_decisions", editable=False,
+        help_text="The approved revision the customer actually answered.",
+    )
 
     class Meta:
         permissions = [("approve_quote", "Can approve quotations"), ("approve_high_value_quote", "Can approve quotations above the configured threshold")]

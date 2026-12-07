@@ -55,6 +55,7 @@ def clear_customer_decision(quote):
     quote.customer_decision_note = ""
     quote.customer_decided_at = None
     quote.customer_decided_by = None
+    quote.customer_decision_revision = None
 
 
 def create_revision(quote, actor, reason):
@@ -93,6 +94,8 @@ def record_customer_decision(*, quote_id, customer_id, actor, decision, note="",
     quote.customer_decision_note = note
     quote.customer_decided_at = timezone.now()
     quote.customer_decided_by = actor
+    # Tie the answer to the exact revision shown; legacy quotes may predate revisions.
+    quote.customer_decision_revision = quote.revisions.first()
     reason = f"Customer {decision}" + (f": {note}" if note else "")
     workflow_save(quote, actor, "customer_decision", reason)
     return quote
