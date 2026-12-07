@@ -128,7 +128,7 @@ Pagination preserves search and filter parameters with the `querystring` templat
 
 ## Audit and write boundaries
 
-Existing `AuditRecord` remains the quotation/shipment register. `OperationsEvent` covers stock, staff, settings, report exports and evidence access using actor snapshots and UUID references. Events are append-only through normal ORM/admin interfaces. Guarded inventory/settings/proof saves reject normal direct/bulk writes; use services. Raw SQL, `_base_manager`, raw fixture saves and private write flags are trusted developer/database escape hatches, not authorized business entry points.
+Existing `AuditRecord` remains the quotation/shipment register. `OperationsEvent` covers stock, staff, settings, customer contact changes, report exports and evidence access using actor snapshots and UUID references. Events are append-only through normal ORM/admin interfaces. Guarded inventory/settings/proof saves reject normal direct/bulk writes; use services. Raw SQL, `_base_manager`, raw fixture saves and private write flags are trusted developer/database escape hatches, not authorized business entry points.
 
 ## Rollout and verification
 

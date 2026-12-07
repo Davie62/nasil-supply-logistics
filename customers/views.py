@@ -1,9 +1,11 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from core.permissions import staff_permission_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CustomerForm
 from .models import Customer
+from .services import save_customer
 from operations.querysets import paginate, search
 from django.urls import reverse
 
@@ -39,9 +41,13 @@ def customer_list(request):
 def customer_create(request):
 	form = CustomerForm(request.POST or None)
 	if form.is_valid():
-		form.save()
-		messages.success(request, "Customer created successfully.")
-		return redirect("customer_list")
+		try:
+			save_customer(actor=request.user, data=form.cleaned_data)
+		except ValidationError as error:
+			form.add_error(None, error)
+		else:
+			messages.success(request, "Customer created successfully.")
+			return redirect("customer_list")
 	return render(request, "dashboard/workflow_form.html", {
 		"title": "Add customer",
 		"eyebrow": "CUSTOMER MANAGEMENT",
@@ -55,9 +61,13 @@ def customer_update(request, pk):
 	customer = get_object_or_404(Customer, pk=pk)
 	form = CustomerForm(request.POST or None, instance=customer)
 	if form.is_valid():
-		form.save()
-		messages.success(request, "Customer updated successfully.")
-		return redirect("customer_list")
+		try:
+			save_customer(actor=request.user, data=form.cleaned_data, record_id=customer.pk)
+		except ValidationError as error:
+			form.add_error(None, error)
+		else:
+			messages.success(request, "Customer updated successfully.")
+			return redirect("customer_list")
 	return render(request, "dashboard/workflow_form.html", {
 		"title": "Edit customer",
 		"eyebrow": "CUSTOMER MANAGEMENT",
