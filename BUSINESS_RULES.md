@@ -16,6 +16,10 @@ export QUOTATION_APPROVAL_THRESHOLDS='{"UGX":"50000000.00","USD":"15000.00"}'
 
 Missing, negative or invalid currency limits block approval. The environment policy is the fallback before the first database settings save; afterward the audited settings singleton is authoritative and changes apply immediately. See INTERNAL_OPERATIONS.md. Prior approvals are not retrospectively revoked when a limit changes.
 
+## Document identity
+
+Commercial documents (quotation and invoice PDFs) print the seller block from the single active `Company` record: legal name, TIN, registration number, address, phone and email. Only an administrator may edit this profile; every change records before/after values and the responsible actor. When no active company exists, exports fall back to the static `NASIL Supply & Logistics` line instead of failing. Branches and departments remain seeded reference data.
+
 ## Django schemas
 
 The executable ORM models live in `quotations/models.py`, `shipments/models.py`, and `core/models.py`.

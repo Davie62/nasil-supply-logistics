@@ -1,59 +1,22 @@
 from django import forms
+
+from operations.forms import StyledFormMixin
+
 from .models import Company, Branch
 
 
-class CompanyForm(forms.ModelForm):
-    """
-    Form for creating and updating company information.
-    """
-    
+class CompanyForm(StyledFormMixin, forms.ModelForm):
+    """Edit the legal seller identity printed on commercial documents."""
+
+    # The module's editing view requires an optimistic token on update.
+    expected_version = forms.CharField(required=False, widget=forms.HiddenInput)
+
     class Meta:
         model = Company
         fields = [
             'name', 'registration_number', 'tin', 'email', 'phone',
-            'website', 'address', 'logo'
+            'website', 'address', 'logo', 'is_active',
         ]
-        widgets = {
-            'name': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Company legal name',
-                'required': True
-            }),
-            'registration_number': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Business registration number',
-                'required': True
-            }),
-            'tin': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Tax Identification Number',
-                'required': True
-            }),
-            'email': forms.EmailInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'company@example.com',
-                'required': True
-            }),
-            'phone': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': '+256 700 123456',
-                'required': True
-            }),
-            'website': forms.URLInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'https://example.com'
-            }),
-            'address': forms.Textarea(attrs={
-                'class': 'form-control',
-                'placeholder': 'Physical address',
-                'rows': 3,
-                'required': True
-            }),
-            'logo': forms.FileInput(attrs={
-                'class': 'form-control',
-                'accept': 'image/*'
-            }),
-        }
 
 
 class BranchForm(forms.ModelForm):

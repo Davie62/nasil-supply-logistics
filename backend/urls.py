@@ -32,6 +32,7 @@ urlpatterns = [
     path("fleet/", include("fleet.urls")),
     path("portal/", include("customer_services.urls")),
     path("customer-services/", include("customer_services.staff_urls")),
+    path("organization/", include("organization.urls")),
     path("admin/", admin.site.urls),
 
     # Main website

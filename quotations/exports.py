@@ -32,6 +32,7 @@ def quotation_rows(quote):
 
 
 def quotation_pdf_response(quote, reference):
+    from organization.services import document_identity
     status = quote.get_status_display()
     if quote.valid_until and quote.valid_until < timezone.localdate():
         status += " (expired)"
@@ -57,4 +58,5 @@ def quotation_pdf_response(quote, reference):
         reference=reference,
         portrait=True,
         metadata=metadata,
+        seller=document_identity(),
     )

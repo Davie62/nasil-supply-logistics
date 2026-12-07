@@ -44,17 +44,27 @@ def export_csv(*, title, columns, rows, reference, generated_at=None, metadata=(
     return response
 
 
-def export_pdf(*, title, columns, rows, reference, generated_at=None, metadata=(), portrait=False, evidence_image=None):
+def export_pdf(*, title, columns, rows, reference, generated_at=None, metadata=(), portrait=False, evidence_image=None, seller=None):
     generated_at = generated_at or timezone.now()
     buffer = BytesIO()
     page_size = A4 if portrait else landscape(A4)
-    document = SimpleDocTemplate(buffer, pagesize=page_size, leftMargin=32, rightMargin=32, topMargin=42, bottomMargin=42, title=title, author="NASIL Supply & Logistics")
+    author = (seller or {}).get("name") or "NASIL Supply & Logistics"
+    document = SimpleDocTemplate(buffer, pagesize=page_size, leftMargin=32, rightMargin=32, topMargin=42, bottomMargin=42, title=title, author=author)
     styles = getSampleStyleSheet()
     normal = ParagraphStyle("NasilText", parent=styles["Normal"], fontName="Nasil", fontSize=8, leading=12)
     heading = ParagraphStyle("NasilHeading", parent=normal, fontSize=18, leading=24, textColor=colors.HexColor("#9c4700"), spaceAfter=10)
     def paragraph(value):
         return Paragraph(escape(str(value if value is not None else "")), normal)
-    story = [Paragraph(escape(title), heading), paragraph("NASIL Supply & Logistics"), paragraph("Generated: " + timezone.localtime(generated_at).isoformat(timespec="seconds")), paragraph("Export audit reference: " + str(reference)), Spacer(1, 12)]
+    story = [Paragraph(escape(title), heading)]
+    if seller:
+        story.append(paragraph(seller.get("name", "")))
+        for label, field in (("TIN", "tin"), ("Registration", "registration_number"),
+                             ("Address", "address"), ("Phone", "phone"), ("Email", "email")):
+            if seller.get(field):
+                story.append(paragraph(f"{label}: {seller[field]}"))
+    else:
+        story.append(paragraph("NASIL Supply & Logistics"))
+    story.extend([paragraph("Generated: " + timezone.localtime(generated_at).isoformat(timespec="seconds")), paragraph("Export audit reference: " + str(reference)), Spacer(1, 12)])
     for label, value in metadata:
         story.extend([paragraph(f"{label}: {value}"), Spacer(1, 4)])
     story.append(Spacer(1, 10))

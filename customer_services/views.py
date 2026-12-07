@@ -191,10 +191,12 @@ def invoice_detail(request, pk):
 
 def invoice_pdf_response(invoice, actor):
     from finance.services import paid_total, balance_due
+    from organization.services import document_identity
     record = event(actor, "invoice", invoice.pk, "invoice_downloaded", reference=str(invoice.reference))
     return export_pdf(title="Invoice " + invoice.number, columns=["Description", "Value"], reference=record.reference, portrait=True,
         rows=[(key.replace("_", " ").title(), value) for key, value in invoice.pricing.items()],
-        metadata=[("Invoice reference", str(invoice.reference)), ("Status", invoice.get_status_display()), ("Total", f"{invoice.currency} {invoice.amount}"), ("Payments recorded", f"{invoice.currency} {paid_total(invoice)}"), ("Outstanding", f"{invoice.currency} {balance_due(invoice)}"), ("Due date", str(invoice.due_date)), ("Issued", timezone.localtime(invoice.issued_at).isoformat(timespec="seconds")), ("Customer note", invoice.customer_note or "None")])
+        metadata=[("Invoice reference", str(invoice.reference)), ("Status", invoice.get_status_display()), ("Total", f"{invoice.currency} {invoice.amount}"), ("Payments recorded", f"{invoice.currency} {paid_total(invoice)}"), ("Outstanding", f"{invoice.currency} {balance_due(invoice)}"), ("Due date", str(invoice.due_date)), ("Issued", timezone.localtime(invoice.issued_at).isoformat(timespec="seconds")), ("Customer note", invoice.customer_note or "None")],
+        seller=document_identity())
 
 
 @customer_required

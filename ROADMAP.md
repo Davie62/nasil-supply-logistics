@@ -82,8 +82,9 @@ Remaining extensions:
 - Quotation and invoice PDFs, reports and delivery proofs are implemented. Agree
   statutory invoice numbering and finance requirements.
 - Extend document handling beyond delivery evidence where required.
-- Complete dedicated company/branch/department administration screens; these still
-  use Django admin. Reconcile older architecture/database descriptions.
+- Company profile has a dedicated, audited administration screen and supplies the
+  seller identity on quotation and invoice PDFs. Branches and departments remain
+  seeded reference data; reconcile older architecture/database descriptions.
 - Add further archival workflows where business retention rules require them.
 
 Completion criteria: authorized staff can complete quote-to-delivery work without
