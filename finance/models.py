@@ -34,6 +34,14 @@ class Payment(CommercialRecord):
             models.CheckConstraint(condition=models.Q(amount__gt=0, currency__in=["UGX", "USD"]), name="finance_positive_payment"),
             models.CheckConstraint(condition=(models.Q(invoice__isnull=False, purchase_order__isnull=True) | models.Q(invoice__isnull=True, purchase_order__isnull=False)), name="payment_one_document"),
             models.UniqueConstraint(fields=["provider", "external_reference"], name="unique_provider_payment_reference"),
+            # A reversal is a recorded act: the timestamp and reason must travel with the status.
+            models.CheckConstraint(
+                condition=(
+                    models.Q(status="posted", reversed_at__isnull=True, reversal_reason="")
+                    | models.Q(status="reversed", reversed_at__isnull=False) & ~models.Q(reversal_reason="")
+                ),
+                name="payment_reversal_consistency",
+            ),
         ]
 
 
@@ -46,6 +54,16 @@ class Reconciliation(CommercialRecord):
     status = models.CharField(max_length=10, choices=[("open", "Open"), ("closed", "Closed")], default="open")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(CommercialRecord.Meta):
+        constraints = [
+            models.CheckConstraint(condition=models.Q(currency__in=["UGX", "USD"], status__in=["open", "closed"]), name="reconciliation_valid_currency_status"),
+            # Closed means the closing timestamp exists; reopening (if ever added) must clear it.
+            models.CheckConstraint(
+                condition=models.Q(status="open", closed_at__isnull=True) | models.Q(status="closed", closed_at__isnull=False),
+                name="reconciliation_close_consistency",
+            ),
+        ]
 
 
 class StatementLine(CommercialRecord):

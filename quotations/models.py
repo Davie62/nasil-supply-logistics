@@ -78,6 +78,14 @@ class Quote(WorkflowModel):
             models.CheckConstraint(condition=models.Q(cargo_value__isnull=True) | models.Q(cargo_value__gte=0), name="quote_nonnegative_cargo_value"),
             models.CheckConstraint(condition=models.Q(base_amount__gte=0, rate_per_kg__gte=0, surcharge__gte=0, discount__gte=0, subtotal__gte=0, tax_amount__gte=0, total_amount__gte=0, tax_rate__gte=0, tax_rate__lte=100), name="quote_valid_pricing"),
             models.CheckConstraint(condition=models.Q(status__in=["pending", "reviewed", "approved", "rejected"]), name="quote_valid_status"),
+            # A customer answer is only meaningful with the moment and person who gave it.
+            models.CheckConstraint(
+                condition=(
+                    models.Q(customer_decision="", customer_decided_at__isnull=True, customer_decided_by__isnull=True, customer_decision_revision__isnull=True)
+                    | models.Q(customer_decision__in=["accepted", "declined"], customer_decided_at__isnull=False, customer_decided_by__isnull=False)
+                ),
+                name="quote_customer_decision_consistency",
+            ),
         ]
 
     def clean(self):

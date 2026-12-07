@@ -24,4 +24,14 @@ class Invoice(ManagedRecord):
 
     class Meta:
         ordering = ["-issued_at", "-pk"]
-        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0, currency__in=["UGX", "USD"], status__in=["issued", "void"]), name="invoice_valid_amount_currency_status")]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0, currency__in=["UGX", "USD"], status__in=["issued", "void"]), name="invoice_valid_amount_currency_status"),
+            # Voiding is a recorded act: the timestamp and reason must travel with the status.
+            models.CheckConstraint(
+                condition=(
+                    models.Q(status="issued", voided_at__isnull=True, void_reason="")
+                    | models.Q(status="void", voided_at__isnull=False) & ~models.Q(void_reason="")
+                ),
+                name="invoice_void_consistency",
+            ),
+        ]

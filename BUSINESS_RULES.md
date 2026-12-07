@@ -28,7 +28,7 @@ The executable ORM models live in `quotations/models.py`, `shipments/models.py`,
 | `Shipment` | Unique tracking number; protected one-to-one quotation; carrier, current location and ETA; pending/in-transit/delivered/cancelled status; dispatch, delivery and cancellation timestamps; creator and version. |
 | `AuditRecord` | Protected quotation/shipment links; actor plus retained username snapshot; action, previous/new statuses, reason, changed-field before/after JSON, object version and event timestamp. `shipment.history` exposes all shipment events; `quote.audit_records` includes quotation and linked conversion/shipment events. |
 
-Database checks enforce positive weight, nonnegative cargo value and monetary inputs, tax between 0 and 100, known statuses and supported scope/currency codes. Business authorization and cross-record approval rules are enforced by the workflow functions.
+Database checks enforce positive weight, nonnegative cargo value and monetary inputs, tax between 0 and 100, known statuses and supported scope/currency codes. Terminal states are self-consistent: a recorded customer decision, voided invoice, reversed payment or closed reconciliation must carry the matching timestamp, and voids/reversals also carry a reason. Business authorization and cross-record approval rules are enforced by the workflow functions.
 
 Example excerpts from the implemented Django models (remaining fields and constraints are in the source files):
 
