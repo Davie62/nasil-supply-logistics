@@ -154,6 +154,8 @@ class CustomerServicesTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/pdf")
         self.assertEqual(response["Cache-Control"], "private, no-store")
+        text = "".join(page.extract_text() for page in PdfReader(BytesIO(response.content)).pages)
+        self.assertIn("Revision: #1", text.replace("\n", " "))
         self.assertEqual(self.client.get(reverse("portal_quote_pdf", args=[other.quote_id])).status_code, 404)
 
     def test_customer_accepts_an_approved_quotation(self):

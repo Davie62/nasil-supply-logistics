@@ -76,7 +76,7 @@ approved -> reviewed (reason required; clears approval; only before conversion)
 
 Approval requires a positive price, a validity date of today or later, configured policy, and a different authorized approver. Each approval writes an immutable `QuoteRevision` snapshot, so reopening and re-approving preserves every earlier offer. Approved terms cannot be edited. Converted quotations cannot be edited or reopened. Line items may be added, changed, or removed only while the quotation is pending or reviewed and before any shipment, invoice, or order exists.
 
-The owning customer may accept or decline an approved, unexpired quotation once through the portal. Declining requires a note. A declined quotation cannot become a shipment, invoice, or order; staff must reopen it, revise the terms, and approve the new revision. Reopening clears the previous customer answer so consent never carries over to changed terms. Customer decisions and revisions are recorded in the quotation audit history.
+The owning customer may accept or decline an approved, unexpired quotation once through the portal. Declining requires a note. A declined quotation cannot become a shipment, invoice, or order; staff must reopen it, revise the terms, and approve the new revision. Reopening clears the previous customer answer so consent never carries over to changed terms. Each decision is linked to the approved revision it answered, so later revisions cannot blur what the customer actually agreed to. Customer decisions and revisions are recorded in the quotation audit history.
 
 ```python
 from decimal import Decimal

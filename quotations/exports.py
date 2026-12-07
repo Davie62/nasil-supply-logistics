@@ -35,21 +35,26 @@ def quotation_pdf_response(quote, reference):
     status = quote.get_status_display()
     if quote.valid_until and quote.valid_until < timezone.localdate():
         status += " (expired)"
+    # The document the customer holds must identify the approved revision.
+    revision = quote.revisions.first() if quote.status == "approved" else None
+    metadata = [
+        ("Customer", quote.customer.full_name),
+        ("Status", status),
+        ("Cargo", quote.cargo_description),
+        ("Trade scope", quote.get_trade_type_display()),
+        ("Subtotal", f"{quote.currency} {quote.subtotal}"),
+        ("Tax", f"{quote.tax_rate}% - {quote.currency} {quote.tax_amount}"),
+        ("Total", f"{quote.currency} {quote.total_amount}"),
+        ("Valid until", quote.valid_until or "Not set"),
+        ("Prepared by", quote.prepared_by or "NASIL team"),
+    ]
+    if revision:
+        metadata.insert(1, ("Revision", f"#{revision.number}"))
     return export_pdf(
         title=f"Quotation {quote.quote_number}",
         columns=["Item", "Basis", "Amount"],
         rows=quotation_rows(quote),
         reference=reference,
         portrait=True,
-        metadata=[
-            ("Customer", quote.customer.full_name),
-            ("Status", status),
-            ("Cargo", quote.cargo_description),
-            ("Trade scope", quote.get_trade_type_display()),
-            ("Subtotal", f"{quote.currency} {quote.subtotal}"),
-            ("Tax", f"{quote.tax_rate}% - {quote.currency} {quote.tax_amount}"),
-            ("Total", f"{quote.currency} {quote.total_amount}"),
-            ("Valid until", quote.valid_until or "Not set"),
-            ("Prepared by", quote.prepared_by or "NASIL team"),
-        ],
+        metadata=metadata,
     )
