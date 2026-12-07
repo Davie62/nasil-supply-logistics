@@ -79,8 +79,9 @@ are available. Basic warehouse inventory now has its own auditable stock ledger.
 
 Remaining extensions:
 
-- Quotation and invoice PDFs, reports and delivery proofs are implemented. Agree
-  statutory invoice numbering and finance requirements.
+- Statutory invoice numbering is implemented as a gap-free yearly series
+  (`INV-YYYY-NNNN`). URA EFRIS fiscalization remains deferred until integrator
+  access and the live acceptance plan exist.
 - Extend document handling beyond delivery evidence where required.
 - Company profile has a dedicated, audited administration screen and supplies the
   seller identity on quotation and invoice PDFs. Branches and departments remain

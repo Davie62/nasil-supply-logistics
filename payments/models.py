@@ -4,6 +4,13 @@ from django.db import models
 from operations.models import ManagedRecord
 
 
+class InvoiceNumberSequence(models.Model):
+    """Database-serialized counter, scoped to the invoice year."""
+
+    year = models.PositiveIntegerField(primary_key=True)
+    last_number = models.PositiveIntegerField(default=0)
+
+
 class Invoice(ManagedRecord):
     def __str__(self):
         return self.number

@@ -20,6 +20,10 @@ Missing, negative or invalid currency limits block approval. The environment pol
 
 Commercial documents (quotation and invoice PDFs) print the seller block from the single active `Company` record: legal name, TIN, registration number, address, phone and email. Only an administrator may edit this profile; every change records before/after values and the responsible actor. When no active company exists, exports fall back to the static `NASIL Supply & Logistics` line instead of failing. Branches and departments remain seeded reference data.
 
+## Invoice numbering
+
+Invoices use a gap-free yearly series: `INV-YYYY-NNNN` (for example `INV-2026-0001`). The year is the local calendar year at issue; the counter restarts at `0001` each year and widens to five digits after `9999`. Numbers are allocated inside the invoice transaction, so a failed issue rolls the number back. A voided invoice keeps its number permanently; numbers are never reused, and the existing one-invoice-per-quote rule prevents reissue. URA EFRIS fiscalization is a separate external integration and does not change this internal series.
+
 ## Django schemas
 
 The executable ORM models live in `quotations/models.py`, `shipments/models.py`, and `core/models.py`.
