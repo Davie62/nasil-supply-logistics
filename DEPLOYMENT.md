@@ -42,6 +42,27 @@ and changes blank phone numbers to NULL. Multiple employees can omit phone numbe
 Take a database backup before applying it; restoring that backup is the safe rollback
 if the previous schema cannot represent multiple missing phone numbers.
 
+## Vercel
+
+`pyproject.toml` points Vercel to the Django WSGI entrypoint at
+`backend.wsgi:application`. Set the Vercel project root to the repository root so
+`manage.py`, `backend/`, and `requirements.txt` are available during build.
+
+Configure production and preview environment variables in Vercel's project
+settings; do not commit `.env` or secrets. At minimum, production settings require
+`DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `SECURITY_ENCRYPTION_KEYS`,
+PostgreSQL connection variables (`POSTGRES_DB`, `POSTGRES_USER`,
+`POSTGRES_PASSWORD`, `POSTGRES_HOST`), S3 media settings
+(`AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME`), and a TLS Redis
+`CELERY_BROKER_URL` (`rediss://...`). Add the deployed HTTPS origin to
+`DJANGO_CSRF_TRUSTED_ORIGINS` for browser form submissions. Keep
+`DJANGO_DEBUG=false` and `POSTGRES_SSLMODE=verify-full`.
+
+Vercel serves the Django web application as a function; it does not run this
+project's persistent Celery worker or beat services. Run those separately using
+a supported worker/queue service. The app also needs durable PostgreSQL and S3
+storage; do not rely on a function's local filesystem for uploaded media.
+
 ## Container image
 
 `Dockerfile` builds the production image (Gunicorn, non-root user) from

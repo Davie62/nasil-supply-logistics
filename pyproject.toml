@@ -2,6 +2,9 @@
 # Application dependencies live in requirements*.txt; this file configures
 # linting, formatting, tests and coverage only.
 
+[tool.vercel]
+entrypoint = "backend.wsgi:application"
+
 [tool.ruff]
 target-version = "py313"
 line-length = 120

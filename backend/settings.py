@@ -137,6 +137,13 @@ elif DB_ENGINE == "postgresql":
     required = ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_HOST")
     if not postgres_database or any(not os.environ.get(key) for key in required):
         raise ImproperlyConfigured("Set POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_HOST.")
+    sslmode = os.environ.get("POSTGRES_SSLMODE", "verify-full")
+    db_options = {"sslmode": sslmode}
+    sslrootcert = os.environ.get("PGSSLROOTCERT")
+    if sslrootcert:
+        db_options["sslrootcert"] = sslrootcert
+    elif sslmode in {"verify-ca", "verify-full"}:
+        db_options["sslrootcert"] = certifi.where()
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": postgres_database, "USER": os.environ["POSTGRES_USER"],
@@ -144,10 +151,7 @@ elif DB_ENGINE == "postgresql":
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
         "CONN_MAX_AGE": 60,
         "CONN_HEALTH_CHECKS": True,
-        "OPTIONS": {
-            "sslmode": os.environ.get("POSTGRES_SSLMODE", "verify-full"),
-            "sslrootcert": os.environ.get("PGSSLROOTCERT") or certifi.where(),
-        },
+        "OPTIONS": db_options,
     }}
 else:
     raise ImproperlyConfigured("DJANGO_DB_ENGINE must be sqlite or postgresql.")
