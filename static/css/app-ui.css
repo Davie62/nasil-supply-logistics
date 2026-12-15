@@ -105,6 +105,13 @@ button, input, select, textarea { max-width: 100%; }
 .portal-app .portal-welcome p { color: #36383E; }
 .portal-app .portal-nav a:hover, .portal-app .portal-nav a[aria-current=page] { color: var(--ui-primary); background: var(--ui-primary-soft); }
 .portal-app .portal-timeline li { border-left-color: #1389CA; }
+.portal-app .portal-header { color: #fff; background: var(--ui-primary); border-bottom-color: var(--ui-primary); }
+.portal-app .portal-header a { color: #fff; }
+.portal-app .portal-header .portal-account > span { color: #fff; }
+.portal-app .portal-header .portal-nav a { color: #fff; }
+.portal-app .portal-header .portal-nav a[aria-current=page] { color: #fff; background: rgba(255,255,255,.16); }
+.portal-app .portal-header .portal-nav a:hover, .portal-app .portal-header .portal-nav a:focus { background: rgba(255,255,255,.12); }
+.portal-app .portal-header .btn-outline-secondary { --bs-btn-color: #fff; --bs-btn-border-color: rgba(255,255,255,.7); --bs-btn-hover-color: var(--ui-primary); --bs-btn-hover-bg: #fff; --bs-btn-hover-border-color: #fff; --bs-btn-active-color: var(--ui-primary); --bs-btn-active-bg: #fff; --bs-btn-active-border-color: #fff; }
 .portal-app .btn-primary { --bs-btn-bg: var(--ui-primary); --bs-btn-border-color: var(--ui-primary); --bs-btn-color: #fff; --bs-btn-hover-bg: var(--ui-primary-hover); --bs-btn-hover-border-color: var(--ui-primary-hover); --bs-btn-hover-color: #fff; --bs-btn-active-bg: var(--ui-primary-hover); --bs-btn-active-border-color: var(--ui-primary-hover); --bs-btn-active-color: #fff; color: #fff; }
 .portal-app .portal-main { min-height: 75dvh; }
 .portal-menu-toggle { display: none; }
@@ -133,8 +140,23 @@ button, input, select, textarea { max-width: 100%; }
 .site-navigation .has-children:focus-within > .dropdown { visibility: visible; opacity: 1; margin-top: 0; }
 .site-mobile-menu-close .ui-icon-control { color: #1c252e; }
 @media (max-width: 1199.98px) {
+.site-brand-logo { display: block; width: auto; height: 44px; max-width: min(100%, 150px); object-fit: contain; }
+.site-brand-logo-on-light { padding: 4px 8px; border-radius: 8px; background: var(--ui-primary); }
+.website-app .site-brand-logo-public { height: 42px; }
+.portal-app .portal-brand-logo { height: 38px; }
+.nasil-login .login-brand-logo { height: 40px; }
+.dasher-app .brand-link { display: inline-flex; align-items: center; }
+.dasher-app .brand-link .site-brand-logo { height: 38px; max-width: 130px; }
+.dasher-app .brand-link .brand-symbol { display: none; }
+.dasher-app.sidebar-collapsed .brand-link .site-brand-logo { display: none; }
+.dasher-app.sidebar-collapsed .brand-link .brand-symbol { display: inline-flex; }
+.dasher-app.sidebar-collapsed .brand-link { justify-content: center; width: 100%; }
   .site-navbar .row { flex-wrap: nowrap; }
   .site-navbar .row > .col-11 { flex: 1; max-width: none; }
+.site-blocks-cover-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 1rem; }
+.site-blocks-cover-actions .btn { margin: 0; }
+.site-cta-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.site-cta-actions > .btn { margin: 0; }
 }
 .dasher-app .sidebar-brand { padding-inline: 18px; }
 .dasher-app .sidebar-nav { scrollbar-gutter: stable; }
@@ -165,6 +187,8 @@ button, input, select, textarea { max-width: 100%; }
   .app-main, .portal-main { padding-top: 20px; }
   .dasher-app .app-topbar { padding-inline: 12px; }
   .topbar-actions { gap: 3px; }
+  .site-cta-actions { flex-direction: column; align-items: center; gap: 16px; }
+  .site-cta-actions > .btn { display: flex; align-items: center; justify-content: center; width: min(100%, 20rem); min-height: 60px; padding-inline: 0.75rem !important; letter-spacing: 0.05em; white-space: nowrap; }
   .dasher-app .module-search-trigger { width: 44px; }
   .workflow-header { gap: 16px; }
   .workflow-toolbar > div, .workflow-toolbar .table-search { width: 100%; max-width: none; }
@@ -261,6 +285,8 @@ svg, canvas, iframe { max-width: 100%; }
   .site-blocks-cover .btn { max-width: 100%; white-space: normal; }
   .site-footer { padding-block: 1.5em; }
   .site-footer .footer-heading { margin-bottom: 1rem !important; }
+  .site-blocks-cover-actions { flex-direction: column; align-items: stretch; width: min(100%, 20rem); margin-inline: auto; }
+  .site-blocks-cover-actions .btn { width: 100%; padding-inline: 1.25rem !important; white-space: nowrap; }
   .site-footer ul li { margin-bottom: 5px; }
   .site-footer .input-group { display: grid; grid-template-columns: minmax(0, 1fr); }
   .site-footer .input-group .form-control, .site-footer .input-group-append, .site-footer .input-group .btn { width: 100%; }
