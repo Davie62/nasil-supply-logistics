@@ -1,10 +1,13 @@
 {% load static %}
 <!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#081e35">
+{% include "ui/workspace_theme.html" %}
 <title>{% block title %}{{ title }}{% endblock %} | NASIL</title>
 <link rel="stylesheet" href="{% static 'vendor/bootstrap5/bootstrap.min.css' %}">
 <link rel="stylesheet" href="{% static 'css/portal.css' %}">
-<link rel="stylesheet" href="{% static 'css/app-ui.css' %}">
+<link rel="stylesheet" href="{% static 'css/app-ui.css' %}?v=20261220m">
+<link rel="stylesheet" href="{% static 'css/unslop.css' %}?v=20261220m">
 {% block extra_head %}{% endblock %}
 <script src="{% static 'js/app-ui.js' %}" defer></script>
 </head><body class="portal-app">

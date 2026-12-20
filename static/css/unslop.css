@@ -1,0 +1,299 @@
+/* Unslop pass: quiet logistics chrome, real operational moments. */
+:root {
+  --unslop-ink: #081e35;
+  --unslop-secondary: #496078;
+  --unslop-muted: #5b7088;
+  --unslop-page: #f1f6fa;
+  --unslop-surface: #ffffff;
+  --unslop-raised: #e7eff5;
+  --unslop-hairline: #d5e0e9;
+  --unslop-blue: #11558e;
+  --unslop-blue-strong: #081e35;
+  --unslop-amber: #ffc34d;
+  --unslop-active-bg: #e4eff7;
+  --unslop-active-ink: #11558e;
+  --unslop-banner-image: linear-gradient(110deg, rgba(17, 85, 142, .12) 0%, rgba(241, 246, 250, .55) 50%, rgba(255, 195, 77, .24) 100%);
+  --unslop-radius-card: 12px;
+  --unslop-radius-control: 8px;
+  --unslop-ease: cubic-bezier(.22, 1, .36, 1);
+}
+[data-bs-theme="dark"] {
+  --unslop-ink: #f1f6fa;
+  --unslop-secondary: #b8cadb;
+  --unslop-muted: #9fb5ca;
+  --unslop-page: #06192d;
+  --unslop-surface: #0b2742;
+  --unslop-raised: #123451;
+  --unslop-hairline: rgba(241, 246, 250, .14);
+  --unslop-blue: #2069a5;
+  --unslop-blue-strong: #ffc34d;
+  --unslop-amber: #ffc34d;
+  --unslop-active-bg: rgba(42, 123, 189, .24);
+  --unslop-active-ink: #ffc34d;
+  --unslop-banner-image: linear-gradient(110deg, rgba(42, 123, 189, .26) 0%, rgba(11, 39, 66, .55) 50%, rgba(255, 195, 77, .12) 100%);
+  --workspace-link: #93d1ff;
+  --workspace-error: #ffaaa7;
+  --workspace-input-border: #557894;
+  --bs-body-bg: var(--unslop-page);
+  --bs-body-bg-rgb: 6, 25, 45;
+  --bs-body-color: var(--unslop-ink);
+  --bs-body-color-rgb: 241, 246, 250;
+  --bs-secondary-color: var(--unslop-secondary);
+  --bs-secondary-bg: var(--unslop-raised);
+  --bs-tertiary-bg: var(--unslop-raised);
+  --bs-border-color: var(--unslop-hairline);
+  --bs-border-color-translucent: var(--unslop-hairline);
+  --bs-link-color-rgb: 147, 209, 255;
+  --bs-link-hover-color-rgb: 255, 195, 77;
+  --bs-danger-rgb: 255, 170, 167;
+  --ui-primary: var(--unslop-blue);
+  --ui-primary-hover: #195884;
+  --ui-text: var(--unslop-ink);
+  --ui-muted: var(--unslop-secondary);
+  --ui-surface: var(--unslop-surface);
+  --ui-soft: var(--unslop-raised);
+  --ui-border: var(--unslop-hairline);
+  --ui-focus: var(--workspace-link);
+  --ds-primary: var(--unslop-blue);
+  --ds-primary-hover: var(--ui-primary-hover);
+  --border-color: #365672;
+  --success: #63dab1;
+}
+
+/* Shared neutral surface and hierarchy. */
+.dasher-app,
+.portal-app {
+  --ui-radius: var(--unslop-radius-card);
+}
+.dasher-app {
+  --ds-page: var(--unslop-page);
+  --ds-surface: var(--unslop-surface);
+  --ds-soft: var(--unslop-raised);
+  --ds-border: var(--unslop-hairline);
+  --ds-ink: var(--unslop-ink);
+  --ds-muted: var(--unslop-secondary);
+}
+.portal-app { --portal-ink: var(--unslop-ink); --portal-muted: var(--unslop-secondary); --portal-border: var(--unslop-hairline); }
+
+.dasher-app .app-main,
+.portal-app {
+  background: var(--unslop-page);
+}
+.dasher-app .card,
+.dasher-app .next-step-card,
+.portal-app .portal-card {
+  border: 1px solid var(--unslop-hairline);
+  border-radius: var(--unslop-radius-card);
+  box-shadow: 0 1px 2px rgba(23,25,28,.04);
+}
+.dasher-app .card-header,
+.portal-app .portal-section-heading {
+  border-bottom: 0;
+}
+
+/* Shared portal/dashboard labels retain uppercase, spaced lettering. */
+.portal-app .portal-eyebrow,
+.dasher-app .nav-section-title,
+.dasher-app .page-eyebrow,
+.dasher-app .welcome-eyebrow,
+.dasher-app .section-kicker,
+.dasher-app .eyebrow { text-transform: uppercase; letter-spacing: .08em; }
+
+/* Staff dashboard: app proportions, quiet chrome, data-led moments. */
+.dasher-app .app-sidebar,
+.dasher-app .app-topbar {
+  background: var(--unslop-surface);
+  border-right-color: var(--unslop-hairline);
+  border-bottom-color: var(--unslop-hairline);
+}
+.dasher-app .nav-section-title,
+.dasher-app .page-eyebrow,
+.dasher-app .welcome-eyebrow,
+.dasher-app .section-kicker,
+.dasher-app .eyebrow,
+.dasher-app .portal-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--unslop-muted);
+}
+.dasher-app .sidebar-nav { padding: 8px 16px 20px; }
+.dasher-app .nav-section-title { margin: 16px 0 4px; padding: 0 8px; }
+.dasher-app .sidebar-link { min-height: 36px; height: 36px; margin: 2px 0; padding: 8px 12px; border-radius: var(--unslop-radius-control); }
+.dasher-app .sidebar-link.active { background: var(--unslop-active-bg); color: var(--unslop-active-ink); border-left: 2px solid var(--unslop-amber); }
+.dasher-app .page-heading h1,
+.dasher-app .workflow-header h1,
+.dasher-app .workflow-header h2 { font-weight: 500; }
+.dasher-app .welcome-banner {
+  color: var(--unslop-ink);
+  background-color: var(--unslop-surface);
+  background-image: var(--unslop-banner-image);
+  border: 1px solid var(--unslop-hairline);
+  box-shadow: none;
+}
+.dasher-app .welcome-banner h2 { letter-spacing: -.03em; }
+.dasher-app .welcome-banner h2 > span { display: none; }
+.dasher-app .welcome-banner p { max-width: 52ch; }
+.dasher-app .welcome-actions .btn-dark { background: var(--unslop-blue); border-color: var(--unslop-blue); }
+.dasher-app .kpi-card,
+.dasher-app .next-step-card,
+.dasher-app .analytics-grid > .card,
+.dasher-app .operations-grid > .card {
+  box-shadow: 0 1px 2px rgba(23,25,28,.04);
+}
+.dasher-app .kpi-card .card-body { min-height: 148px; }
+.dasher-app .kpi-value-row > strong,
+.dasher-app .chart-summary strong,
+.dasher-app .status-card .donut-center strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.dasher-app .chart-line { stroke: var(--unslop-blue); stroke-width: 3; }
+.dasher-app .chart-summary-primary strong,
+.dasher-app .donut-center strong { color: var(--unslop-blue); }
+.dasher-app .status-legend .legend-dot { border-radius: 50%; }
+.dasher-app .workflow-table th,
+.dasher-app .operations-table th {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: 12px;
+  color: var(--unslop-secondary);
+}
+.dasher-app .workflow-table td,
+.dasher-app .operations-table td { font-size: 13px; }
+.dasher-app .workflow-table tbody tr,
+.dasher-app .operations-table tbody tr { border-bottom: 1px solid var(--unslop-hairline); }
+.dasher-app .workflow-button,
+.dasher-app .btn,
+.dasher-app .icon-button,
+.dasher-app .module-search-trigger {
+  border-radius: var(--unslop-radius-control);
+}
+.dasher-app .workflow-button,
+.dasher-app .btn-primary { background: var(--unslop-blue); border-color: var(--unslop-blue); }
+.dasher-app .workflow-button.secondary,
+.dasher-app .btn-light,
+.dasher-app .btn-outline-secondary { background: var(--unslop-surface); color: var(--unslop-ink); border-color: var(--unslop-hairline); }
+
+/* Portal: flatter records, fewer decorative surfaces, clear route context. */
+.portal-app { background: var(--unslop-page); }
+.portal-app .portal-card,
+.portal-app .portal-kpis > a {
+  background: var(--unslop-surface);
+}
+.portal-app .portal-header { background: #081e35; border-bottom: 1px solid #213a54; }
+.portal-app .portal-brand-row { align-items: center; padding-block: 16px; }
+.portal-app .portal-brand { flex-shrink: 0; }
+.portal-app .portal-header :focus-visible { outline: 3px solid #ffc34d; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .portal-app .portal-brand-row { padding-block: 10px; }
+  .portal-app .portal-account { gap: 0 10px; }
+  .portal-app .portal-account a { min-height: 34px; }
+}
+.portal-app .portal-mark { border-radius: var(--unslop-radius-control); }
+.portal-app .portal-nav a { border-radius: var(--unslop-radius-control); }
+.portal-app .portal-nav a[aria-current="page"] { border-left: 2px solid var(--unslop-amber); }
+.portal-app .portal-welcome {
+  background: #eef3f6;
+  border: 1px solid var(--unslop-hairline);
+  box-shadow: none;
+}
+.portal-app .portal-welcome h2 { max-width: 18ch; letter-spacing: -.03em; }
+.portal-app .portal-welcome p { color: var(--unslop-secondary); }
+.portal-app .portal-kpis { gap: 12px; }
+.portal-app .portal-kpis > a {
+  border: 1px solid var(--unslop-hairline);
+  border-radius: var(--unslop-radius-card);
+  box-shadow: 0 1px 2px rgba(23,25,28,.04);
+}
+.portal-app .portal-kpis strong { font-variant-numeric: tabular-nums; font-weight: 500; }
+.portal-app .portal-card { box-shadow: 0 1px 2px rgba(23,25,28,.04); }
+.portal-app .btn-primary { border-radius: var(--unslop-radius-control); }
+.portal-app .portal-table-wrap th { background: var(--unslop-raised); text-transform: uppercase; letter-spacing: .08em; }
+
+/* Shared dark surfaces. Keep Bootstrap's semantic alert and status colours. */
+[data-bs-theme="dark"] :is(.dasher-app, .portal-app) {
+  color-scheme: dark;
+  background: var(--unslop-page);
+  color: var(--unslop-ink);
+  --portal-brand: var(--workspace-link);
+  --portal-primary: var(--workspace-link);
+}
+[data-bs-theme="dark"] :is(.dropdown-menu, .modal-content, .offcanvas, .card) {
+  --bs-dropdown-bg: var(--unslop-surface);
+  --bs-dropdown-link-hover-bg: var(--unslop-raised);
+  --bs-modal-bg: var(--unslop-surface);
+  --bs-offcanvas-bg: var(--unslop-surface);
+  --bs-card-bg: var(--unslop-surface);
+}
+[data-bs-theme="dark"] :is(.bg-light, .bg-white, .text-bg-light, .text-bg-white) {
+  background-color: var(--unslop-raised) !important;
+  color: var(--unslop-ink) !important;
+}
+[data-bs-theme="dark"] :is(.text-dark, .text-black) { color: var(--unslop-ink) !important; }
+[data-bs-theme="dark"] :is(.table, .table-light) {
+  --bs-table-bg: var(--unslop-surface);
+  --bs-table-color: var(--unslop-ink);
+  --bs-table-border-color: var(--unslop-hairline);
+  --bs-table-striped-bg: #102e49;
+  --bs-table-hover-bg: var(--unslop-raised);
+  --bs-table-active-bg: var(--unslop-active-bg);
+  --bs-table-striped-color: var(--unslop-ink);
+  --bs-table-hover-color: var(--unslop-ink);
+  --bs-table-active-color: var(--unslop-ink);
+}
+[data-bs-theme="dark"] .table thead th { --bs-table-bg: var(--unslop-raised); }
+[data-bs-theme="dark"] :is(.portal-table-wrap td, .portal-table-wrap th, .portal-notification) { border-color: var(--unslop-hairline); }
+[data-bs-theme="dark"] :is(.dasher-app, .portal-app) :is(.form-control, .form-select, .workflow-field select, .input-group-text) {
+  background-color: var(--unslop-surface);
+  border-color: var(--workspace-input-border);
+  color: var(--unslop-ink);
+}
+[data-bs-theme="dark"] :is(.dasher-app, .portal-app) :is(.form-control, .form-select):disabled {
+  background-color: var(--unslop-raised);
+  color: var(--unslop-muted);
+}
+[data-bs-theme="dark"] :is(.dasher-app, .portal-app) :is(.form-control, .form-select, .workflow-field select):focus {
+  border-color: var(--ui-focus);
+  box-shadow: 0 0 0 3px var(--ui-primary-soft);
+}
+[data-bs-theme="dark"] :is(.dasher-app, .portal-app) [aria-invalid=true] { border-color: var(--workspace-error); }
+[data-bs-theme="dark"] :is(.dasher-app, .portal-app) :is(.form-errors, .errorlist, .workflow-error) { color: var(--workspace-error); }
+[data-bs-theme="dark"] :is(.dasher-app, .portal-app) :focus-visible { outline-color: var(--ui-focus); }
+[data-bs-theme="dark"] :is(.ui-workspace-nav a[aria-current=page], .ui-empty-icon, .ui-eyebrow,
+    .chart-summary-primary strong, .donut-center strong, .brand-link, .bookings-chart, .table-empty > i) {
+  color: var(--workspace-link);
+}
+[data-bs-theme="dark"] .dasher-app .chart-line { stroke: currentColor; }
+[data-bs-theme="dark"] .ui-period-control input[type=range] { accent-color: var(--workspace-link); }
+[data-bs-theme="dark"] .portal-app .text-secondary { color: var(--unslop-secondary) !important; }
+[data-bs-theme="dark"] .portal-app .portal-welcome { background: var(--unslop-surface) var(--unslop-banner-image); }
+[data-bs-theme="dark"] .portal-app :is(main, .portal-footer) a:not(.btn, .ui-button, .ui-page-link) { color: var(--workspace-link); }
+[data-bs-theme="dark"] .portal-app .portal-menu-toggle {
+  background: var(--unslop-raised);
+  color: var(--unslop-ink);
+}
+[data-bs-theme="dark"] .portal-status-dot { border-color: var(--unslop-surface); }
+
+/* Mobile: keep the app hierarchy and portal layout compact. */
+@media (max-width: 767.98px) {
+  .dasher-app .nav-section-title { margin-top: 12px; }
+  .dasher-app .kpi-card .card-body { min-height: 0; }
+  .portal-app .portal-welcome { padding: 24px; }
+  .portal-app .portal-kpis { gap: 8px; }
+}
+
+/* Motion: useful feedback only. */
+@media (hover: hover) and (pointer: fine) {
+  .dasher-app a,
+  .dasher-app button,
+  .portal-app a,
+  .portal-app button {
+    transition: color 160ms var(--unslop-ease), background-color 160ms var(--unslop-ease), border-color 160ms var(--unslop-ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dasher-app *,
+  .portal-app * { transition: none !important; }
+}

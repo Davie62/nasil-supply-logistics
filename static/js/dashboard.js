@@ -8,7 +8,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const mobile = window.matchMedia("(max-width: 991.98px)");
     if (sidebar && menuButton && window.bootstrap) {
         if (storage.get("nasil.dashboard.sidebar") === "collapsed") document.body.classList.add("sidebar-collapsed");
-        const updateExpanded = () => menuButton.setAttribute("aria-expanded", String(mobile.matches ? sidebar.classList.contains("show") : !document.body.classList.contains("sidebar-collapsed")));
+        const updateExpanded = () => {
+            const expanded = mobile.matches ? sidebar.classList.contains("show") : !document.body.classList.contains("sidebar-collapsed");
+            menuButton.setAttribute("aria-expanded", String(expanded));
+            menuButton.setAttribute("aria-label", mobile.matches ? "Open menu" : expanded ? "Collapse sidebar" : "Expand sidebar");
+        };
         menuButton.addEventListener("click", () => {
             if (mobile.matches) {
                 bootstrap.Offcanvas.getOrCreateInstance(sidebar).toggle();
@@ -31,7 +35,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const themeButton = document.querySelector("[data-theme-toggle]");
+    const syncThemeColor = () => {
+        const color = document.documentElement.dataset.bsTheme === "dark" ? "#06192d" : "#ffffff";
+        document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content", color));
+    };
     const updateThemeButton = () => {
+        syncThemeColor();
         if (!themeButton) return;
         const dark = document.documentElement.dataset.bsTheme === "dark";
         themeButton.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");

@@ -1,0 +1,11 @@
+<section class="page-cover" aria-labelledby="page-title">
+  <div class="container">
+    <nav class="page-breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ crumb }}</span>
+    </nav>
+    <h1 id="page-title">{{ title }}</h1>
+    {% if deck %}<p class="page-deck">{{ deck }}</p>{% endif %}
+  </div>
+</section>

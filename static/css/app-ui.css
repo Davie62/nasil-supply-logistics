@@ -14,8 +14,17 @@
 .skip-link { position: fixed; left: 16px; top: -100px; z-index: 2200; padding: 12px 18px; background: #1c252e; color: #fff; border-radius: 8px; }
 .skip-link:focus { top: 12px; color: #fff; }
 body { -webkit-text-size-adjust: 100%; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 img, video, canvas { max-width: 100%; } img, video { height: auto; }
 button, input, select, textarea { max-width: 100%; }
+/* Touch: controls fire on press, never select their label, and never wait on a double-tap guess. */
+:where(a, button, [role=button], summary, .btn, .ui-button, .sidebar-link, .portal-nav a) { touch-action: manipulation; }
+button, [role=button], .btn, .ui-button, .ui-icon-control, .sidebar-link, .portal-nav a, .ui-workspace-nav a, .site-menu-toggle, .portal-menu-toggle { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:where(.ui-button, .ui-icon-control, .dasher-app .btn, .dasher-app .workflow-button, .portal-app .btn) { transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out; }
+:where(.ui-button, .ui-icon-control, .dasher-app .btn, .dasher-app .workflow-button, .portal-app .btn):active { transform: scale(.97); }
+/* App shells should not rubber-band the document; inner scrollers keep their own bounce. */
+html:has(.dasher-app), html:has(.portal-app), body.dasher-app, body.portal-app { overscroll-behavior-y: none; }
+:where(.sidebar-nav, .module-search-results, .ui-toasts, .portal-table-wrap, .workflow-table-wrap, .table-responsive) { overscroll-behavior: contain; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
 :where(.app-body, .app-main, .portal-wrap, [data-page-content], .row > *, .card-header > *, .workflow-header > *, .portal-section-heading > *) { min-width: 0; }
 :where(h1, h2, h3, p, dd, .workflow-table td, .portal-card, .notification-item, .app-footer) { overflow-wrap: anywhere; }
@@ -31,11 +40,8 @@ button, input, select, textarea { max-width: 100%; }
 .workflow-field .errorlist { margin: 6px 0 0; padding: 0; list-style: none; color: #b42318; }
 .workflow-help, .workflow-error { font-size: 12px; }
 .ui-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--ui-primary); border-radius: 9px; font: inherit; font-weight: 650; color: #fff; background: var(--ui-primary); text-decoration: none; cursor: pointer; }
-.ui-button:hover { background: var(--ui-primary-hover); border-color: var(--ui-primary-hover); color: #fff; text-decoration: none; }
 .ui-button-secondary { border-color: var(--ui-border); background: var(--ui-surface); color: var(--ui-text); }
-.ui-button-secondary:hover { background: var(--ui-soft); color: var(--ui-text); }
 .ui-icon-control { display: inline-grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 25px; cursor: pointer; }
-.ui-icon-control:hover { background: #1c252e0b; }
 .ui-toasts { position: fixed; top: max(84px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 2100; display: grid; gap: 10px; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 112px); overflow-y: auto; pointer-events: none; }
 .ui-toast { display: flex; gap: 12px; align-items: center; padding: 10px 8px 10px 16px; background: var(--ui-surface); color: var(--ui-text); border: 1px solid var(--ui-border); border-left: 4px solid var(--toast-tone, #205b88); border-radius: 12px; box-shadow: 0 12px 32px #1c252e1c; pointer-events: auto; animation: ui-toast-enter .2s ease-out; }
 .ui-toast p { margin: 0; flex: 1; font-size: 14px; line-height: 1.5; }
@@ -48,7 +54,6 @@ button, input, select, textarea { max-width: 100%; }
 .ui-pagination-summary { margin: 0; font-size: 12px; color: var(--ui-muted); }
 .ui-pagination-pages { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 0; margin: 0; list-style: none; }
 .ui-page-link, .ui-page-disabled, .ui-page-gap { min-width: 44px; min-height: 44px; display: inline-flex; justify-content: center; align-items: center; border-radius: 8px; font-size: 13px; padding: 8px; color: var(--ui-text); text-decoration: none; }
-.ui-page-link:hover { background: var(--ui-primary-soft); color: var(--ui-primary); }
 .ui-page-link[aria-current=page] { background: var(--ui-primary); color: #fff; font-weight: 750; }
 .ui-page-disabled { color: var(--ui-muted); opacity: .5; border: 1px solid var(--ui-border); }
 .ui-page-gap { min-width: 12px; padding: 0; }
@@ -97,14 +102,9 @@ button, input, select, textarea { max-width: 100%; }
 .app-main { scroll-margin-top: 84px; }
 .ui-workspace-nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 24px; border-bottom: 1px solid var(--ui-border); background: var(--ui-surface); }
 .ui-workspace-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 13px; font-size: 12px; font-weight: 600; border-radius: 8px; color: var(--ui-muted); }
-.ui-workspace-nav a:hover { color: var(--ui-text); background: var(--ui-soft); }
 .ui-workspace-nav a[aria-current=page] { color: var(--ui-primary); background: var(--ui-primary-soft); }
 .portal-app { --portal-primary: var(--ui-focus); --portal-brand: var(--ui-primary); --portal-border: #D1D3D4; }
 .portal-app a { color: var(--ui-primary); }
-.portal-app .portal-welcome { background: linear-gradient(110deg, rgba(19,137,202,.16), rgba(17,77,132,.08)); }
-.portal-app .portal-welcome p { color: #36383E; }
-.portal-app .portal-nav a:hover, .portal-app .portal-nav a[aria-current=page] { color: var(--ui-primary); background: var(--ui-primary-soft); }
-.portal-app .portal-timeline li { border-left-color: #1389CA; }
 .portal-app .portal-header { color: #fff; background: var(--ui-primary); border-bottom-color: var(--ui-primary); }
 .portal-app .portal-header a { color: #fff; }
 .portal-app .portal-header .portal-account > span { color: #fff; }
@@ -112,6 +112,10 @@ button, input, select, textarea { max-width: 100%; }
 .portal-app .portal-header .portal-nav a[aria-current=page] { color: #fff; background: rgba(255,255,255,.16); }
 .portal-app .portal-header .portal-nav a:hover, .portal-app .portal-header .portal-nav a:focus { background: rgba(255,255,255,.12); }
 .portal-app .portal-header .btn-outline-secondary { --bs-btn-color: #fff; --bs-btn-border-color: rgba(255,255,255,.7); --bs-btn-hover-color: var(--ui-primary); --bs-btn-hover-bg: #fff; --bs-btn-hover-border-color: #fff; --bs-btn-active-color: var(--ui-primary); --bs-btn-active-bg: #fff; --bs-btn-active-border-color: #fff; }
+.portal-app .portal-welcome { background: linear-gradient(110deg, rgba(19,137,202,.16), rgba(17,77,132,.08)); }
+.portal-app .portal-welcome p { color: #36383E; }
+.portal-app .portal-nav a[aria-current=page] { color: var(--ui-primary); background: var(--ui-primary-soft); }
+.portal-app .portal-timeline li { border-left-color: #1389CA; }
 .portal-app .btn-primary { --bs-btn-bg: var(--ui-primary); --bs-btn-border-color: var(--ui-primary); --bs-btn-color: #fff; --bs-btn-hover-bg: var(--ui-primary-hover); --bs-btn-hover-border-color: var(--ui-primary-hover); --bs-btn-hover-color: #fff; --bs-btn-active-bg: var(--ui-primary-hover); --bs-btn-active-border-color: var(--ui-primary-hover); --bs-btn-active-color: #fff; color: #fff; }
 .portal-app .portal-main { min-height: 75dvh; }
 .portal-menu-toggle { display: none; }
@@ -127,36 +131,42 @@ button, input, select, textarea { max-width: 100%; }
 .site-footer .input-group-append > .btn { width: auto; white-space: nowrap; }
 .website-app .site-section :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { min-height: 46px; font-size: 16px; }
 .website-app .btn-primary { background: var(--ui-primary); border-color: var(--ui-primary); color: #fff !important; }
-.website-app .btn-primary:hover { background: #661216; border-color: #661216; }
+.website-app .site-blocks-cover-actions .btn-outline-white { color: #fff; background: transparent; border: 2px solid #fff; }
+.website-app .site-blocks-cover-actions .btn { border-radius: 12px; }
 .website-app .text-primary { color: var(--ui-primary) !important; }
 .website-app .site-navbar .site-navigation .site-menu > li.active > a,
-.website-app .site-navbar .site-navigation .site-menu > li > a:is(:hover, :focus-visible) { color: var(--ui-accent) !important; }
+.website-app .site-navbar .site-navigation .site-menu > li > a:focus-visible { color: var(--ui-accent) !important; }
 .bookings-chart { color: var(--ui-primary); }
 .website-app .form-group label { font-size: 14px; font-weight: 600; }
 .site-mobile-menu { max-width: calc(100vw - 24px); }
 .site-mobile-menu .arrow-collapse { min-width: 44px; min-height: 44px; border: 0; background: transparent; }
 .site-mobile-menu .site-nav-wrap a { min-height: 44px; display: flex; align-items: center; }
 .site-menu-toggle { border: 0; background: transparent; min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; }
-.site-navigation .has-children:focus-within > .dropdown { visibility: visible; opacity: 1; margin-top: 0; }
-.site-mobile-menu-close .ui-icon-control { color: #1c252e; }
-@media (max-width: 1199.98px) {
 .site-brand-logo { display: block; width: auto; height: 44px; max-width: min(100%, 150px); object-fit: contain; }
-.site-brand-logo-on-light { padding: 4px 8px; border-radius: 8px; background: var(--ui-primary); }
+/* Tint the transparent white wordmark for the light sidebar. */
+.site-brand-logo-on-light { filter: brightness(0) saturate(100%) invert(16%) sepia(38%) saturate(2080%) hue-rotate(172deg) brightness(92%); }
+[data-bs-theme="dark"] .site-brand-logo-on-light { filter: none; }
 .website-app .site-brand-logo-public { height: 42px; }
 .portal-app .portal-brand-logo { height: 38px; }
 .nasil-login .login-brand-logo { height: 40px; }
 .dasher-app .brand-link { display: inline-flex; align-items: center; }
 .dasher-app .brand-link .site-brand-logo { height: 38px; max-width: 130px; }
 .dasher-app .brand-link .brand-symbol { display: none; }
-.dasher-app.sidebar-collapsed .brand-link .site-brand-logo { display: none; }
-.dasher-app.sidebar-collapsed .brand-link .brand-symbol { display: inline-flex; }
-.dasher-app.sidebar-collapsed .brand-link { justify-content: center; width: 100%; }
-  .site-navbar .row { flex-wrap: nowrap; }
-  .site-navbar .row > .col-11 { flex: 1; max-width: none; }
+@media (min-width: 992px) {
+  .dasher-app.sidebar-collapsed .brand-link .site-brand-logo { display: none; }
+  .dasher-app.sidebar-collapsed .brand-link .brand-symbol { display: inline-flex; border: 0; }
+  .dasher-app.sidebar-collapsed .brand-link { justify-content: center; width: 100%; }
+}
+.site-navigation .has-children:focus-within > .dropdown { visibility: visible; opacity: 1; margin-top: 0; }
+.site-mobile-menu-close .ui-icon-control { color: #1c252e; }
 .site-blocks-cover-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 1rem; }
 .site-blocks-cover-actions .btn { margin: 0; }
+.website-app .overlap-section :is(.feature-1, .free-quote, .feature-3) { border-radius: var(--ui-radius); overflow: hidden; }
 .site-cta-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .site-cta-actions > .btn { margin: 0; }
+@media (max-width: 1199.98px) {
+  .site-navbar .row { flex-wrap: nowrap; }
+  .site-navbar .row > .col-11 { flex: 1; max-width: none; }
 }
 .dasher-app .sidebar-brand { padding-inline: 18px; }
 .dasher-app .sidebar-nav { scrollbar-gutter: stable; }
@@ -184,11 +194,11 @@ button, input, select, textarea { max-width: 100%; }
 }
 @media (max-width: 767.98px) {
   .website-app .site-section form.p-5 { padding: 22px !important; }
+  .site-cta-actions { flex-direction: column; align-items: center; gap: 16px; }
+  .site-cta-actions > .btn { display: flex; align-items: center; justify-content: center; width: min(100%, 20rem); min-height: 60px; padding-inline: 0.75rem !important; letter-spacing: 0.05em; white-space: nowrap; }
   .app-main, .portal-main { padding-top: 20px; }
   .dasher-app .app-topbar { padding-inline: 12px; }
   .topbar-actions { gap: 3px; }
-  .site-cta-actions { flex-direction: column; align-items: center; gap: 16px; }
-  .site-cta-actions > .btn { display: flex; align-items: center; justify-content: center; width: min(100%, 20rem); min-height: 60px; padding-inline: 0.75rem !important; letter-spacing: 0.05em; white-space: nowrap; }
   .dasher-app .module-search-trigger { width: 44px; }
   .workflow-header { gap: 16px; }
   .workflow-toolbar > div, .workflow-toolbar .table-search { width: 100%; max-width: none; }
@@ -220,7 +230,6 @@ button, input, select, textarea { max-width: 100%; }
   .ui-page-mobile { display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; font-size: 12px; color: var(--ui-muted); }
   .ui-page-edge { min-width: 42px; }
   .ui-fab { position: fixed; display: inline-flex; align-items: center; justify-content: center; gap: 8px; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 1020; min-height: 50px; padding: 12px 18px; border-radius: 16px; background: var(--ui-primary); color: #fff; box-shadow: 0 6px 24px #1c252e2e; font-weight: 700; font-size: 14px; }
-  .ui-fab:hover { color: #fff; background: #661216; }
   .ui-fab { width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 50%; font-size: 26px; }
   .ui-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body:has(.ui-fab) .app-footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
@@ -280,13 +289,12 @@ svg, canvas, iframe { max-width: 100%; }
 @media (max-width: 767.98px) {
   :where(.workflow-header, .workflow-toolbar, .page-heading, .portal-section-heading, .portal-search, .portal-page-heading) { flex-wrap: wrap; }
   :where(.workflow-header, .portal-section-heading, .portal-page-heading) > :where(a, button) { flex: 0 1 auto; }
-  .site-blocks-cover :where(.container, .row, .row > *) { min-width: 0; max-width: 100%; }
-  .site-blocks-cover h1 { max-width: 100%; margin-inline: auto; font-size: clamp(24px, 7vw, 32px); line-height: 1.18; overflow-wrap: break-word; }
+  .site-blocks-cover :where(.container, .row > *) { min-width: 0; max-width: 100%; }
   .site-blocks-cover .btn { max-width: 100%; white-space: normal; }
+  .site-blocks-cover-actions { flex-direction: column; align-items: stretch; width: min(100%, 20rem); margin-inline: auto; }
+  .site-blocks-cover-actions .btn { width: 100%; padding-inline: 1.25rem !important; }
   .site-footer { padding-block: 1.5em; }
   .site-footer .footer-heading { margin-bottom: 1rem !important; }
-  .site-blocks-cover-actions { flex-direction: column; align-items: stretch; width: min(100%, 20rem); margin-inline: auto; }
-  .site-blocks-cover-actions .btn { width: 100%; padding-inline: 1.25rem !important; white-space: nowrap; }
   .site-footer ul li { margin-bottom: 5px; }
   .site-footer .input-group { display: grid; grid-template-columns: minmax(0, 1fr); }
   .site-footer .input-group .form-control, .site-footer .input-group-append, .site-footer .input-group .btn { width: 100%; }
@@ -305,6 +313,65 @@ svg, canvas, iframe { max-width: 100%; }
   .site-navbar .site-navigation .site-menu > li {
     padding: 10px 8px;
   }
+}
+
+/* Rounded controls and the original uppercase interface lettering. */
+:where(.website-app, .dasher-app, .portal-app) :where(.btn, .workflow-button, .ui-button, .portal-menu-toggle, .site-menu-toggle, .module-search-trigger) { border-radius: 8px; }
+:where(.website-app, .dasher-app, .portal-app) :where(.portal-eyebrow, .page-eyebrow, .welcome-eyebrow, .section-kicker, .eyebrow, .nav-section-title) { text-transform: uppercase; letter-spacing: .08em; }
+
+/* Pointer-only affordances. Touch devices get :active feedback instead of a stuck :hover. */
+@media (hover: hover) and (pointer: fine) {
+  .ui-button:hover { background: var(--ui-primary-hover); border-color: var(--ui-primary-hover); color: #fff; text-decoration: none; }
+  .ui-button-secondary:hover { background: var(--ui-soft); color: var(--ui-text); }
+  .ui-icon-control:hover { background: #1c252e0b; }
+  .ui-page-link:hover { background: var(--ui-primary-soft); color: var(--ui-primary); }
+  .ui-workspace-nav a:hover { color: var(--ui-text); background: var(--ui-soft); }
+  .portal-app .portal-nav a:hover { color: var(--ui-primary); background: var(--ui-primary-soft); }
+  .website-app .btn-primary:hover { background: #661216; border-color: #661216; }
+  .website-app .site-navbar .site-navigation .site-menu > li > a:hover { color: var(--ui-accent) !important; }
+  .ui-fab:hover { color: #fff; background: #661216; }
+}
+/* Browsers fake :hover after a tap. Clear the visual effect on touch while keeping :active feedback. */
+@media (hover: none) {
+  .dasher-app .brand-link:hover { color: var(--ds-primary); }
+  .dasher-app .sidebar-link:hover:not(.active) { color: var(--ds-muted); background: transparent; }
+  .dasher-app .icon-button:hover { color: var(--ds-muted); background: transparent; }
+  .dasher-app .dropdown-item:hover, .dasher-app .notification-item:hover, .dasher-app .module-search-results a:hover { background: transparent; }
+  .dasher-app .table-action:hover { color: var(--ds-muted); background: transparent; }
+  .dasher-app .workflow-button:hover { background: var(--ds-primary); color: var(--ds-primary-text); }
+  .dasher-app .operations-table tbody tr:hover { background: transparent; }
+  .dasher-app .text-link:hover, .dasher-app .workflow-step:hover strong { color: var(--ds-ink); }
+  .dasher-app .btn-primary:hover { --bs-btn-hover-bg: var(--ds-primary); --bs-btn-hover-border-color: var(--ds-primary); }
+  .dasher-app .btn-light:hover { background: var(--ds-soft); border-color: var(--ds-border); color: var(--ds-ink); }
+  .portal-app a:hover, .portal-app .portal-nav a:hover { text-decoration: none; background: transparent; }
+  .portal-app .btn-primary:hover { --bs-btn-hover-bg: #114D84; --bs-btn-hover-border-color: #114D84; }
+}
+/* Edge-to-edge paint: pad the chrome back out of the notch and the home indicator. */
+@supports (padding: env(safe-area-inset-top)) {
+  .dasher-app .app-main { scroll-margin-top: calc(84px + env(safe-area-inset-top)); }
+  .dasher-app .ui-toasts { top: max(84px, calc(var(--topbar-height) + env(safe-area-inset-top) + 12px)); }
+  .portal-app .portal-header { padding-top: env(safe-area-inset-top); }
+  .dasher-app .app-footer, .portal-app .portal-footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    .dasher-app .app-topbar { height: calc(var(--topbar-height) + env(safe-area-inset-top)); min-height: calc(var(--topbar-height) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+  }
+}
+@media (max-width: 767.98px) {
+  /* 16px stops iOS Safari from zooming the page when a field takes focus. */
+  .dasher-app .workflow-form .workflow-field :is(input, select, textarea),
+  .portal-app .portal-form :is(input, select, textarea),
+  .website-app .form-control { font-size: 16px; }
+}
+@media (max-width: 575.98px) {
+  /* Stack the dense dashboard panels instead of squeezing desktop columns onto a phone. */
+  .dasher-app .status-card .card-body { display: block; }
+  .dasher-app .status-card .donut { margin: 0 auto 24px; }
+  .dasher-app .chart-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dasher-app .chart-summary > div:last-child { display: none; }
+  .dasher-app .welcome-banner { padding: 24px 20px; }
+}
+@media (max-width: 359.98px) {
+  .dasher-app .kpi-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

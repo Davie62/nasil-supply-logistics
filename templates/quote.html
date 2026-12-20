@@ -5,185 +5,77 @@
 {% block meta_description %}Request a tailored quote from Nasil Supply &amp; Logistics for {% if selected_service %}{{ selected_service.label|lower }}{% else %}procurement, supply, warehousing, transport, and import-export{% endif %} services worldwide.{% endblock %}
 
 {% block content %}
-
-<section class="site-blocks-cover inner-page-cover overlay" style="background-image: url('/static/images/hero_bg_1.jpg'); background-attachment: fixed;">
-    <div class="container">
-        <div class="row align-items-center justify-content-center text-center">
-            <div class="col-md-8">
-                <h1 class="text-white font-weight-light text-uppercase font-weight-bold">Request a Quote{% if selected_service %}: {{ selected_service.label }}{% endif %}</h1>
-                <p class="breadcrumb-custom"><a href="{% url 'home' %}">Home</a> <span class="mx-2">&gt;</span> <span>Request Quote</span></p>
-            </div>
-        </div>
-    </div>
+<section class="page-cover" aria-labelledby="page-title">
+  <div class="container">
+    <nav class="page-breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Request a quote</span>
+    </nav>
+    <h1 id="page-title">Request a quote{% if selected_service %}: {{ selected_service.label }}{% endif %}</h1>
+    <p class="page-deck">Tell us what you need, where it is going and when. We will confirm what is possible and what details we still need.</p>
+  </div>
 </section>
 
-<section class="site-section bg-light quote-template-section">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-7 mb-5">
-                <div class="p-5 bg-white quote-form-template">
-                    {% if selected_service %}
-                    <div class="mb-4 p-3 rounded" style="background: #f0f6ff; border: 1px solid #d7e6f7;">
-                        <h2 class="h5 text-black mb-2">Service: {{ selected_service.label }}</h2>
-                        <p class="mb-0 text-muted">{{ selected_service.intro }}</p>
-                    </div>
-                    {% else %}
-                    <div class="mb-4">
-                        <h2 class="h4 text-black mb-2">Tell us about your requirements</h2>
-                        <p class="mb-0 text-muted">Share your details and we’ll provide a tailored quote for your supply and logistics needs.</p>
-                    </div>
-                    {% endif %}
+<section class="section section-mist" aria-labelledby="quote-form-title">
+  <div class="container quote-layout">
+    <div class="quote-form-panel">
+      <h2 id="quote-form-title">{% if selected_service %}Your {{ selected_service.label|lower }} request{% else %}Your requirements{% endif %}</h2>
+      {% if selected_service %}
+      <div class="quote-service-banner">
+        <h3>Service: {{ selected_service.label }}</h3>
+        <p>{{ selected_service.intro }}</p>
+      </div>
+      {% endif %}
+      <p class="form-note">Fields marked * are required.</p>
 
-                    <form method="POST" action="{% url 'quote' %}{% if selected_service %}?service={{ selected_service.key }}{% endif %}">
-                        {% csrf_token %}
-                        {% if selected_service %}<input type="hidden" name="service" value="{{ selected_service.key }}">{% endif %}
+      <form method="post" action="{% url 'quote' %}{% if selected_service %}?service={{ selected_service.key }}{% endif %}" class="public-form">
+        {% csrf_token %}
+        {% if selected_service %}<input type="hidden" name="service" value="{{ selected_service.key }}">{% endif %}
 
-                        {{ form.non_field_errors }}
-                        {% for field in form %}
-                        <div class="form-group">
-                            {{ field.label_tag }}{% if field.field.required %} *{% endif %}
-                            {{ field }}
-                            {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
-                            {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
-                        </div>
-                        {% endfor %}
-                        <button type="submit" class="btn btn-primary py-2 px-4 text-white">Request Quote</button>
-                    </form>
-                </div>
-            </div>
-
-            <div class="col-md-5">
-                {% if selected_service %}
-                <div class="p-4 mb-3 bg-white">
-                    <h3 class="h5 text-black mb-3">{{ selected_service.label }}</h3>
-                    <p class="mb-3">{{ selected_service.intro }}</p>
-                    <p class="mb-0"><a href="{% url 'services' %}#{{ selected_service.key }}">{% if selected_service.key == 'custom' %}View services{% else %}View service details{% endif %}</a></p>
-                </div>
-                {% endif %}
-
-                <div class="p-4 mb-3 bg-white">
-                    <img decoding="async" width="700" height="799" src="{% static 'images/img_4.jpg' %}" alt="Logistics support" class="img-fluid rounded mb-3">
-                    <h3 class="h5 text-black mb-3">Here to Help</h3>
-                    <p>Need a quick answer? We help organizations plan sourcing, transport, storage, and supply schedules with clear, practical support.</p>
-                </div>
-
-                <div class="p-4 mb-3 bg-white">
-                    <h3 class="h5 text-black mb-3">Why Work With NASIL</h3>
-                    <ul class="template-check-list">
-                        <li>Tailored, transparent pricing</li>
-                        <li>Reliable planning and coordination</li>
-                        <li>Global coverage and support</li>
-                        <li>Clear communication</li>
-                    </ul>
-                </div>
-            </div>
+        {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+        <div class="form-group{% if field.name == 'cargo_description' or field.name == 'special_instructions' %} form-group-wide{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<div class="text-danger form-error" role="alert">{{ error }}</div>{% endfor %}
         </div>
-    </div>
-</section>
-
-<section class="cta-section">
-    <div class="container">
-        <div class="cta-box">
-            <h2>Have Questions?</h2>
-            <p>Our team can help with procurement, supply, and logistics questions. Contact us directly and we’ll point you in the right direction.</p>
-            <a href="{% url 'contact' %}" class="btn-primary-hero">Contact Our Team</a>
+        {% endfor %}
+        <div class="form-actions">
+          <button type="submit" class="btn action">Submit quote request <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+          <span class="form-note">A quote request does not create a booking. We confirm pricing, availability and terms first.</span>
         </div>
+      </form>
     </div>
+
+    <aside class="quote-side" aria-labelledby="quote-next-title">
+      <h2 id="quote-next-title">What happens next</h2>
+      <ol class="next-steps">
+        <li>
+          <strong>We review your request</strong>
+          <span>We check the details you shared against the goods, route and timing.</span>
+        </li>
+        <li>
+          <strong>We follow up with questions</strong>
+          <span>If anything is missing or unclear, we contact you using the details you provided.</span>
+        </li>
+        <li>
+          <strong>You receive pricing and terms</strong>
+          <span>We share a quotation and coordination plan for you to review before any booking is made.</span>
+        </li>
+      </ol>
+      <p class="quote-side-note">Submitting this form does not create a booking. Every request is reviewed and confirmed with you before services are arranged.</p>
+      <div class="quote-side-links">
+        {% if selected_service %}
+        <a href="{% url 'services' %}#{% if selected_service.key == 'custom' %}custom-solutions{% else %}{{ selected_service.key }}{% endif %}"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ selected_service.label }} details</a>
+        {% else %}
+        <a href="{% url 'services' %}"><i class="bi bi-grid" aria-hidden="true"></i> Explore our services</a>
+        {% endif %}
+        <a href="{% url 'contact' %}"><i class="bi bi-envelope" aria-hidden="true"></i> Contact our team</a>
+        <a href="{% url 'public_tracking' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Track a shipment</a>
+      </div>
+    </aside>
+  </div>
 </section>
-
-<style>
-    .site-blocks-cover {
-        position: relative;
-        background-size: cover;
-        background-position: center center;
-        background-repeat: no-repeat;
-        min-height: 420px;
-        display: flex;
-        align-items: center;
-    }
-    .site-blocks-cover.overlay:before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: rgba(13, 28, 45, 0.6);
-    }
-    .site-blocks-cover .container {
-        position: relative;
-        z-index: 1;
-    }
-    .breadcrumb-custom {
-        color: rgba(255, 255, 255, 0.8);
-        font-size: 14px;
-    }
-    .breadcrumb-custom a {
-        color: #fff;
-    }
-    .light-title {
-        color: #fff;
-    }
-    .quote-template-section {
-        padding: 80px 0;
-    }
-    .quote-form-template {
-        border-radius: 18px;
-        box-shadow: 0 12px 30px rgba(13, 28, 45, 0.08);
-        border: 1px solid rgba(13, 28, 45, 0.05);
-    }
-    .quote-form-template .form-control {
-        height: 48px;
-        border-radius: 8px;
-        border: 1px solid #e5e7eb;
-        padding: 10px 14px;
-        color: #1f2937;
-        background: #fff;
-    }
-    .quote-form-template textarea.form-control {
-        height: auto;
-        min-height: 140px;
-    }
-    .quote-form-template .form-control:focus {
-        border-color: #114D84;
-        box-shadow: 0 0 0 0.2rem rgba(17, 77, 132, 0.12);
-    }
-    .quote-form-template label {
-        font-size: 14px;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-    .quote-messages {
-        margin-bottom: 20px;
-    }
-    .quote-msg {
-        padding: 12px 14px;
-        border-radius: 8px;
-        background-color: #f8d7da;
-        color: #721c24;
-        margin-bottom: 12px;
-    }
-    .quote-msg-success {
-        background-color: #d4edda;
-        color: #155724;
-    }
-    .template-check-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-    .template-check-list li {
-        position: relative;
-        padding-left: 26px;
-        margin-bottom: 12px;
-        color: #4b5563;
-        line-height: 1.7;
-    }
-    .template-check-list li::before {
-        content: "\2713";
-        position: absolute;
-        left: 0;
-        top: 0;
-        color: #114D84;
-        font-weight: 700;
-    }
-</style>
-
 {% endblock %}

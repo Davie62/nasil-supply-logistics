@@ -116,11 +116,27 @@
       });
     }
     enhanceContent();
-    document.querySelectorAll('.site-navigation > .site-menu > li > a').forEach(link => {
+    document.querySelectorAll('.public-nav a').forEach(link => {
       if (new URL(link.href).pathname === location.pathname) {
-        link.setAttribute('aria-current', 'page'); link.closest('li').classList.add('active');
+        link.setAttribute('aria-current', 'page');
       }
     });
+    const menus = document.querySelectorAll('.public-nav details');
+    if (menus.length) {
+      const closeOtherMenus = event => {
+        menus.forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+      };
+      document.addEventListener('click', closeOtherMenus);
+      document.addEventListener('focusin', closeOtherMenus);
+      document.addEventListener('keydown', event => {
+        const menu = event.target.closest('.public-nav details[open]');
+        if (event.key === 'Escape' && menu) {
+          menu.open = false;
+          menu.querySelector('summary').focus();
+          event.preventDefault();
+        }
+      });
+    }
 
     const siteMenu = document.querySelector('.site-mobile-menu');
     if (siteMenu) {
@@ -139,10 +155,10 @@
         else if (document.body.classList.contains('offcanvas-menu') && !siteMenu.contains(event.target)) updateSiteMenu(false);
       });
       document.addEventListener('keydown', event => {
-        if (!document.body.classList.contains('offcanvas-menu')) return;
+        if (event.defaultPrevented || !document.body.classList.contains('offcanvas-menu')) return;
         if (event.key === 'Escape') { updateSiteMenu(false); return; }
         if (event.key === 'Tab') {
-          const items = [...siteMenu.querySelectorAll('a, button')].filter(item => item.getClientRects().length && !item.closest('[hidden]'));
+          const items = [...siteMenu.querySelectorAll('a, button, summary')].filter(item => item.getClientRects().length && !item.closest('[hidden]'));
           const first = items[0], last = items.at(-1);
           if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }

@@ -5,228 +5,113 @@
 {% block meta_description %}Nasil Supply &amp; Logistics delivers procurement, supply, warehousing, transport, and import-export solutions for clients worldwide from Kampala, Uganda.{% endblock %}
 
 {% block content %}
-
-<div class="site-blocks-cover overlay" style="background-image: url('/static/images/hero_bg_1.jpg');" data-aos="fade" data-stellar-background-ratio="0.5">
+<section class="freight-hero" aria-labelledby="intro">
+  <img class="freight-photo" fetchpriority="high" width="1800" height="1122" alt=""
+       src="{% static 'images/web/hero_bg_1-1080.webp' %}"
+       srcset="{% static 'images/web/hero_bg_1-640.webp' %} 640w, {% static 'images/web/hero_bg_1-1080.webp' %} 1080w, {% static 'images/web/hero_bg_1-1800.webp' %} 1800w"
+       sizes="(max-width: 767px) 100vw, 78vw">
   <div class="container">
-    <div class="row align-items-center justify-content-center text-center">
-      <div class="col-md-8" data-aos="fade-up" data-aos-delay="400">
-        <h1 class="text-white font-weight-light mb-4 text-uppercase font-weight-bold">Nasil Supply &amp; Logistics Services</h1>
-        <p class="mb-5 text-white lead">Reliable procurement, supply, warehousing, transport, and import &amp; export solutions for clients worldwide from our base in Kampala, Uganda.</p>
-        <div class="site-blocks-cover-actions">
-          <a href="{% url 'quote' %}" class="btn btn-primary py-3 px-5 text-white">Request a Quote</a>
-          <a href="{% url 'contact' %}" class="btn btn-outline-white py-3 px-5 text-white">Contact Us</a>
-        </div>
-      </div>
+    <p class="kicker">Kampala, Uganda</p>
+    <h1 id="intro">From sourcing<br>to <span>delivery.</span></h1>
+    <p class="intro-copy">Procurement, storage and transport for organisations in Uganda and worldwide.</p>
+    <div class="hero-links">
+      <a class="btn action" href="{% url 'quote' %}">Request a quote <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <a href="{% url 'public_tracking' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Track a shipment</a>
     </div>
   </div>
-</div>
-
-<div class="container">
-  <div class="row align-items-center no-gutters align-items-stretch overlap-section">
-    <div class="col-md-4">
-      <div class="feature-1 pricing h-100 text-center">
-        <div class="icon"><span class="flaticon-travel"></span></div>
-        <h2 class="my-4 heading">Worldwide Reach</h2>
-        <p>Coordinated supply and logistics support for local, regional, and international requirements.</p>
+</section>
+<section class="container home-section" aria-labelledby="services">
+  <div class="section-heading">
+    <h2 id="services">Our services</h2>
+    <a href="{% url 'services' %}">View all services <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+  </div>
+  <div class="service-index">
+    <a href="{% url 'services' %}#procurement" data-reveal>
+      <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+      <h3>Procurement</h3>
+      <p>Find suppliers and compare products against your specifications.</p>
+    </a>
+    <a href="{% url 'services' %}#supply" data-reveal>
+      <i class="bi bi-boxes" aria-hidden="true"></i>
+      <h3>Supply</h3>
+      <p>Order materials, equipment and everyday business supplies.</p>
+    </a>
+    <a href="{% url 'services' %}#warehousing" data-reveal>
+      <i class="bi bi-building" aria-hidden="true"></i>
+      <h3>Warehousing</h3>
+      <p>Plan storage, handling and release of your goods.</p>
+    </a>
+    <a href="{% url 'services' %}#transport" data-reveal>
+      <i class="bi bi-truck" aria-hidden="true"></i>
+      <h3>Transport</h3>
+      <p>Arrange collection and distribution to one site or several.</p>
+    </a>
+    <a href="{% url 'services' %}#import-export" data-reveal>
+      <i class="bi bi-globe2" aria-hidden="true"></i>
+      <h3>Import &amp; export</h3>
+      <p>Coordinate documentation and cross-border delivery.</p>
+    </a>
+  </div>
+</section>
+<section class="supply-band" data-gallery aria-labelledby="sourcing" aria-roledescription="carousel">
+  <div class="container home-section">
+    <div class="section-heading">
+      <h2 id="sourcing">What we source</h2>
+      <a href="{% url 'industries' %}">Explore industries <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="supply-tools">
+      <p>From classrooms to construction sites, tell us what you need. We will confirm availability, quantities and delivery options.</p>
+      <div class="gallery-controls" role="group" aria-label="Gallery controls" hidden>
+        <button type="button" data-play aria-label="Pause automatic scrolling"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
+        <button type="button" data-step="-1" aria-label="Previous category"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+        <button type="button" data-step="1" aria-label="Next category"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
       </div>
     </div>
-    <div class="col-md-4">
-      <div class="free-quote bg-dark h-100">
-        <h2 class="my-4 heading text-center">Request a Quote</h2>
-        <form method="get" action="{% url 'quote' %}">
-          <div class="form-group">
-            <label for="fq_name">Name</label>
-            <input type="text" class="form-control btn-block" id="fq_name" name="fq_name" placeholder="Enter Name">
-          </div>
-          <div class="form-group mb-4">
-            <label for="fq_email">Email</label>
-            <input type="email" class="form-control btn-block" id="fq_email" name="fq_email" placeholder="Enter Email">
-          </div>
-          <div class="form-group">
-            <input type="submit" class="btn btn-primary text-white py-2 px-4 btn-block" value="Get Quote">
-          </div>
-        </form>
+    <p class="visually-hidden" id="supply-gallery-hint">Use the left and right arrow keys to move between categories, or swipe horizontally on a touch or trackpad.</p>
+    <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-gallery-status></p>
+    <div class="supply-gallery" aria-describedby="supply-gallery-hint">
+      {% for photo, title, examples in supply_categories %}
+      <div class="supply-slide" role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ supply_categories|length }}: {{ title }}">
+        <a href="{% url 'quote' %}?service=supply" draggable="false">
+          <img loading="lazy" decoding="async" width="420" height="280" alt="" draggable="false"
+               src="{% static 'images/web/'|add:photo|add:'-420.webp' %}"
+               srcset="{% static 'images/web/'|add:photo|add:'-420.webp' %} 420w, {% static 'images/web/'|add:photo|add:'-800.webp' %} 800w"
+               sizes="(max-width: 767px) 84vw, (max-width: 991px) 45vw, 360px">
+          <h3>{{ title }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></h3>
+          <p>{{ examples }}</p>
+          <span class="sr-only">Request a supply quote</span>
+        </a>
       </div>
-    </div>
-    <div class="col-md-4">
-      <div class="feature-3 pricing h-100 text-center">
-        <div class="icon"><span class="flaticon-frontal-truck"></span></div>
-        <h2 class="my-4 heading">Reliable Delivery</h2>
-        <p>Practical planning, responsive coordination, and dependable handling from sourcing to delivery.</p>
-      </div>
+      {% endfor %}
     </div>
   </div>
-</div>
-
-<div class="site-section">
-  <div class="container">
-    <div class="row justify-content-center mb-5">
-      <div class="col-md-7 text-center border-primary">
-        <h2 class="mb-0 text-primary">Our Capabilities</h2>
-        <p class="color-black-opacity-5">Integrated supply and logistics services designed around your operations.</p>
-      </div>
-    </div>
-    <div class="row align-items-stretch">
-      <div class="col-md-6 col-lg-4 mb-4 mb-lg-0">
-        <div class="unit-4 d-flex">
-          <div class="unit-4-icon mr-4"><span class="text-primary flaticon-travel"></span></div>
-          <div>
-            <h3>Procurement &amp; Sourcing</h3>
-            <p>Strategic sourcing and purchasing support to help you obtain the right goods, materials, and equipment.</p>
-            <p class="mb-0"><a href="{% url 'services' %}#procurement">View service</a></p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-4 mb-4 mb-lg-0">
-        <div class="unit-4 d-flex">
-          <div class="unit-4-icon mr-4"><span class="text-primary flaticon-barn"></span></div>
-          <div>
-            <h3>Warehousing &amp; Storage</h3>
-            <p>Secure handling and organized storage solutions to keep inventory controlled and ready to move.</p>
-            <p class="mb-0"><a href="{% url 'services' %}#warehousing">View service</a></p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-4 mb-4 mb-lg-0">
-        <div class="unit-4 d-flex">
-          <div class="unit-4-icon mr-4"><span class="text-primary flaticon-sea-ship-with-containers"></span></div>
-          <div>
-            <h3>Transport &amp; Import/Export</h3>
-            <p>Coordinated distribution and cross-border or international shipment support tailored to your needs.</p>
-            <p class="mb-0"><a href="{% url 'services' %}#transport">View service</a></p>
-          </div>
-        </div>
-      </div>
-    </div>
+</section>
+<section class="container home-section process" aria-labelledby="process">
+  <div>
+    <h2 id="process">One team in Kampala</h2>
+    <p>Our team coordinates suppliers, storage and transport across local and international routes.</p>
+    <a href="{% url 'coverage' %}">Explore our coverage <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
   </div>
-</div>
-
-<div class="site-section block-13">
-  <div class="owl-carousel nonloop-block-13">
-    <div>
-      <a href="{% url 'services' %}#warehousing" class="unit-1 text-center">
-        <img decoding="async" width="700" height="799" loading="lazy" src="{% static 'images/img_1.jpg' %}" alt="Storage and warehousing" class="img-fluid">
-        <div class="unit-1-text">
-          <h3 class="unit-1-heading">Storage</h3>
-          <p class="px-5">Secure, organized warehousing solutions designed for inventory control and efficient dispatch.</p>
-        </div>
-      </a>
-    </div>
-    <div>
-      <a href="{% url 'services' %}#supply" class="unit-1 text-center">
-        <img decoding="async" width="5760" height="3840" loading="lazy" src="{% static 'images/construction-supply.jpg' %}" alt="Construction and project supply" class="img-fluid">
-        <div class="unit-1-text">
-          <h3 class="unit-1-heading">Project &amp; Construction Supply</h3>
-          <p class="px-5">Reliable materials and equipment supply to support projects and site operations.</p>
-        </div>
-      </a>
-    </div>
-    <div>
-      <a href="{% url 'services' %}#supply" class="unit-1 text-center">
-        <img decoding="async" width="3000" height="4000" loading="lazy" src="{% static 'images/electrical-plumbing.jpg' %}" alt="Electrical and technical supplies" class="img-fluid">
-        <div class="unit-1-text">
-          <h3 class="unit-1-heading">Technical &amp; Operational Supplies</h3>
-          <p class="px-5">Quality supplies sourced and delivered to keep facilities and operations running smoothly.</p>
-        </div>
-      </a>
-    </div>
-    <div>
-      <a href="{% url 'services' %}#supply" class="unit-1 text-center">
-        <img decoding="async" width="5184" height="3456" loading="lazy" src="{% static 'images/printing-branding.jpg' %}" alt="Printing and branding supplies" class="img-fluid">
-        <div class="unit-1-text">
-          <h3 class="unit-1-heading">Printing &amp; Branding Supplies</h3>
-          <p class="px-5">Printed materials and branded products to support your organization’s presence and needs.</p>
-        </div>
-      </a>
-    </div>
-    <div>
-      <a href="{% url 'services' %}#transport" class="unit-1 text-center">
-        <img decoding="async" width="700" height="799" loading="lazy" src="{% static 'images/img_5.jpg' %}" alt="Distribution and transport" class="img-fluid">
-        <div class="unit-1-text">
-          <h3 class="unit-1-heading">Distribution</h3>
-          <p class="px-5">Planned dispatch and movement services to keep goods flowing with confidence.</p>
-        </div>
-      </a>
-    </div>
+  <ol>
+    <li><strong>Share your requirements</strong>List the goods, quantities, destination and timing.</li>
+    <li><strong>Review your quote</strong>Check the proposed sourcing, shipping and handling costs.</li>
+    <li><strong>Follow your delivery</strong>Use your tracking reference to check shipment progress.</li>
+  </ol>
+</section>
+<section class="supply-band">
+  <div class="container home-section start-quote">
+    <div><h2>Start a quote</h2><p>Add your project details on the next page.</p></div>
+    <form method="post" action="{% url 'quote' %}">
+      {% csrf_token %}
+      <input type="hidden" name="intent" value="start">
+      <label>Full name<input class="form-control" name="full_name" autocomplete="name" maxlength="255" required></label>
+      <label>Email<input class="form-control" type="email" name="email" autocomplete="email" maxlength="254" required></label>
+      <button class="btn action" type="submit">Continue <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+    </form>
   </div>
-</div>
+</section>
+{% endblock %}
 
-<div class="site-section bg-light">
-  <div class="container">
-    <div class="row justify-content-center mb-5">
-      <div class="col-md-7 text-center border-primary">
-        <h2 class="font-weight-light text-primary">Industries We Serve</h2>
-        <p class="color-black-opacity-5">Tailored supply and logistics support for organizations across sectors worldwide.</p>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-md-6 col-lg-3 mb-4">
-        <div class="unit-4 h-100">
-          <h3 class="h5 text-black">Government Agencies</h3>
-          <p class="mb-0">Procurement and logistics support for public-sector operations and projects.</p>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-3 mb-4">
-        <div class="unit-4 h-100">
-          <h3 class="h5 text-black">NGOs &amp; Development Partners</h3>
-          <p class="mb-0">Reliable supply chain and delivery support for programs and field operations.</p>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-3 mb-4">
-        <div class="unit-4 h-100">
-          <h3 class="h5 text-black">Healthcare Facilities</h3>
-          <p class="mb-0">Timely supply and delivery support for healthcare and medical needs.</p>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-3 mb-4">
-        <div class="unit-4 h-100">
-          <h3 class="h5 text-black">Corporate Organisations &amp; SMEs</h3>
-          <p class="mb-0">Flexible procurement and logistics solutions scaled to your business.</p>
-        </div>
-      </div>
-    </div>
-    <div class="row mt-2">
-      <div class="col-12 text-center">
-        <p class="mb-2">We also serve educational institutions, construction companies, and the hospitality industry.</p>
-        <p><a href="{% url 'industries' %}" class="btn btn-primary py-2 px-4 text-white">Explore Industries</a></p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="site-section">
-  <div class="container">
-    <div class="row align-items-center mb-5">
-      <div class="col-md-6 mb-4 mb-md-0" data-aos="fade-right">
-        <img src="{% static 'images/img_3.jpg' %}" alt="Global supply and logistics coverage" class="img-fluid rounded">
-      </div>
-      <div class="col-md-5 ml-auto" data-aos="fade-left">
-        <h2 class="text-primary mb-3">Global Coverage, Local Coordination</h2>
-        <p>We provide worldwide supply and logistics support for clients across the globe. From our base in Kampala, Uganda, we coordinate local, regional, and international requirements—helping you source, move, and deliver with confidence.</p>
-        <ul class="ul-check list-unstyled">
-          <li>Procurement, supply, and sourcing support</li>
-          <li>Warehousing, transport, and distribution coordination</li>
-          <li>Import &amp; export and cross-border shipment support</li>
-        </ul>
-        <p class="mb-0"><a href="{% url 'coverage' %}" class="btn btn-primary py-2 px-4 text-white">Explore Global Coverage</a></p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="site-section border-top">
-  <div class="container">
-    <div class="row text-center">
-      <div class="col-md-12">
-        <h2 class="mb-4 text-black">Let’s Plan Your Next Move</h2>
-        <p class="mb-4">Request a quote, track a shipment, or speak with our team about your supply and logistics needs.</p>
-        <p class="mb-0 site-cta-actions justify-content-center">
-          <a href="{% url 'quote' %}" class="btn btn-primary py-3 px-5 text-white">Request a Quote</a>
-          <a href="{% url 'public_tracking' %}" class="btn btn-outline-primary py-3 px-5">Track a Shipment</a>
-        </p>
-      </div>
-    </div>
-  </div>
-</div>
-
+{% block extra_js %}
+<script src="{% static 'js/supply-gallery.js' %}?v=20261220b" defer></script>
 {% endblock %}

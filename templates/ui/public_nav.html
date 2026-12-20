@@ -1,0 +1,22 @@
+<nav class="public-nav" aria-label="Main">
+  <details>
+    <summary>Company</summary>
+    <div>
+      <a href="{% url 'about' %}">About Nasil</a>
+      <a href="{% url 'about' %}#how-it-works">How it works</a>
+      <a href="{% url 'faq' %}">Frequently asked questions</a>
+    </div>
+  </details>
+  <a href="{% url 'services' %}">Services</a>
+  <a href="{% url 'industries' %}">Industries</a>
+  <a href="{% url 'coverage' %}">Coverage</a>
+  <a href="{% url 'contact' %}">Contact</a>
+  <details>
+    <summary><i class="bi bi-person-circle" aria-hidden="true"></i> Customer portal</summary>
+    <div>
+      <a href="{% url 'portal_login' %}">Customer login</a>
+      <a href="{% url 'public_tracking' %}">Track a shipment</a>
+      <a href="{% url 'login' %}">Staff login</a>
+    </div>
+  </details>
+</nav>

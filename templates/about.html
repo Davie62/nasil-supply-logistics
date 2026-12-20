@@ -5,155 +5,87 @@
 {% block meta_description %}Learn about Nasil Supply &amp; Logistics, a Kampala-based company providing procurement, supply, and logistics solutions for clients worldwide.{% endblock %}
 
 {% block content %}
-
-<div class="site-blocks-cover inner-page-cover overlay" style="background-image: url('/static/images/hero_bg_1.jpg');" data-aos="fade" data-stellar-background-ratio="0.5">
+<section class="page-cover" aria-labelledby="page-title">
   <div class="container">
-    <div class="row align-items-center justify-content-center text-center">
-      <div class="col-md-8" data-aos="fade-up" data-aos-delay="400">
-        <h1 class="text-white font-weight-light text-uppercase font-weight-bold">About Us</h1>
-        <p class="breadcrumb-custom"><a href="{% url 'home' %}">Home</a> <span class="mx-2">&gt;</span> <span>About Us</span></p>
+    <nav class="page-breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">About us</span>
+    </nav>
+    <h1 id="page-title">About us</h1>
+    <p class="page-deck">A Kampala-based supply and logistics team coordinating procurement, storage and delivery for organisations in Uganda and worldwide.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="who-we-are-title">
+  <div class="container">
+    <div class="about-copy">
+      <h2 id="who-we-are-title">Who we are</h2>
+      <p>Nasil Supply &amp; Logistics is a Kampala, Uganda-based supply and logistics company focused on moving goods, materials, and supplies reliably for organizations across multiple sectors.</p>
+      <p>From procurement and sourcing to storage, transport, distribution, and import &amp; export coordination, our team works closely with clients to keep operations efficient, dependable, and responsive. We support local, regional, and international requirements—serving clients worldwide.</p>
+      <div class="about-links">
+        <a href="{% url 'services' %}#procurement"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Procurement &amp; sourcing</a>
+        <a href="{% url 'services' %}#transport"><i class="bi bi-truck" aria-hidden="true"></i> Transport &amp; distribution</a>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<div class="site-section">
+<section class="section section-mist" aria-labelledby="approach-title">
   <div class="container">
-    <div class="row mb-5">
-      <div class="col-md-5 ml-auto mb-5 order-md-2" data-aos="fade">
-        <img decoding="async" width="700" height="799" src="{% static 'images/img_1.jpg' %}" alt="About Nasil Supply and Logistics" class="img-fluid rounded">
+    <div class="section-lead">
+      <h2 id="approach-title">What sets us apart</h2>
+      <p>A practical, client-focused approach to supply and logistics.</p>
+    </div>
+    <div class="feature-columns">
+      <div>
+        <h3>Global reach</h3>
+        <p>Worldwide support for sourcing, supply, and logistics coordination from our Kampala base. <a href="{% url 'coverage' %}">See coverage</a>.</p>
       </div>
-      <div class="col-md-6 order-md-1" data-aos="fade">
-        <div class="text-left pb-1 border-primary mb-4">
-          <h2 class="text-primary">Who We Are</h2>
-        </div>
-        <p>Nasil Supply &amp; Logistics is a Kampala, Uganda–based supply and logistics company focused on moving goods, materials, and supplies reliably for organizations across multiple sectors.</p>
-        <p class="mb-4">From procurement and sourcing to storage, transport, distribution, and import &amp; export coordination, our team works closely with clients to keep operations efficient, dependable, and responsive. We support local, regional, and international requirements—serving clients worldwide.</p>
-
-        <div class="row">
-          <div class="col-md-12 mb-md-5 mb-0 col-lg-6">
-            <div class="unit-4">
-              <div class="unit-4-icon mb-3 mr-4"><span class="text-primary flaticon-frontal-truck"></span></div>
-              <div>
-                <h3>Transport &amp; Distribution</h3>
-                <p>Coordinated movement and delivery planning to keep goods flowing where they’re needed.</p>
-                <p class="mb-0"><a href="{% url 'services' %}#transport">View service</a></p>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-12 mb-md-5 mb-0 col-lg-6">
-            <div class="unit-4">
-              <div class="unit-4-icon mb-3 mr-4"><span class="text-primary flaticon-travel"></span></div>
-              <div>
-                <h3>Procurement &amp; Sourcing</h3>
-                <p>Practical sourcing support to help you obtain the right materials and supplies on time.</p>
-                <p class="mb-0"><a href="{% url 'services' %}#procurement">View service</a></p>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div>
+        <h3>Industry experience</h3>
+        <p>Solutions tailored to diverse sectors and operational needs. <a href="{% url 'industries' %}">Industries we serve</a>.</p>
+      </div>
+      <div>
+        <h3>Clear communication</h3>
+        <p>Responsive coordination and visibility so you can plan with confidence, including shipment tracking where available.</p>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<div class="site-section bg-light">
-  <div class="container">
-    <div class="row mb-5 justify-content-center">
-      <div class="col-md-7 text-center border-primary">
-        <h2 class="font-weight-light text-primary">Why Clients Work With Us</h2>
-        <p class="color-black-opacity-5">A practical, client-focused approach to supply and logistics.</p>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-md-6 col-lg-4 mb-4">
-        <div class="p-4 bg-white h-100 rounded">
-          <h3 class="h5 text-black">Global Reach</h3>
-          <p class="mb-0">Worldwide support for sourcing, supply, and logistics coordination from our Kampala base. <a href="{% url 'coverage' %}">See coverage</a>.</p>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-4 mb-4">
-        <div class="p-4 bg-white h-100 rounded">
-          <h3 class="h5 text-black">Industry Experience</h3>
-          <p class="mb-0">Solutions tailored to diverse sectors and operational needs. <a href="{% url 'industries' %}">Industries we serve</a>.</p>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-4 mb-4">
-        <div class="p-4 bg-white h-100 rounded">
-          <h3 class="h5 text-black">Clear Communication</h3>
-          <p class="mb-0">Responsive coordination and visibility so you can plan with confidence, including shipment tracking where available.</p>
-        </div>
-      </div>
-    </div>
+<section id="how-it-works" class="section how-it-works" aria-labelledby="how-it-works-title">
+  <div class="how-it-works-bg">
+    <img width="2200" height="1467" loading="lazy" decoding="async"
+         src="{% static 'images/web/how-it-works-port-1600.webp' %}"
+         srcset="{% static 'images/web/how-it-works-port-640.webp' %} 640w, {% static 'images/web/how-it-works-port-1080.webp' %} 1080w, {% static 'images/web/how-it-works-port-1600.webp' %} 1600w, {% static 'images/web/how-it-works-port-2200.webp' %} 2200w"
+         sizes="100vw"
+         alt="Container cranes above rows of stacked shipping containers at a port terminal under a pastel sky.">
   </div>
-</div>
-
-<div id="how-it-works" class="site-section bg-image overlay" style="background-image: url('/static/images/hero_bg_4.jpg');">
   <div class="container">
-    <div class="row justify-content-center mb-5">
-      <div class="col-md-7 text-center border-primary">
-        <h2 class="font-weight-light text-primary" data-aos="fade">How It Works</h2>
-      </div>
+    <div class="section-lead">
+      <h2 id="how-it-works-title">How it works</h2>
+      <p>Three steps from first enquiry to delivery coordination.</p>
     </div>
-    <div class="row">
-      <div class="col-md-6 col-lg-4 mb-5 mb-lg-0" data-aos="fade" data-aos-delay="100">
-        <div class="how-it-work-item">
-          <span class="number">1</span>
-          <div class="how-it-work-body">
-            <h2>Share Your Requirements</h2>
-            <p class="mb-5">Tell us what you need, the origin and destination, and your timeline so we can plan the right approach.</p>
-            <ul class="ul-check list-unstyled white">
-              <li class="text-white">Service and sourcing planning</li>
-              <li class="text-white">Route and handling considerations</li>
-              <li class="text-white">Responsive guidance</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-4 mb-5 mb-lg-0" data-aos="fade" data-aos-delay="200">
-        <div class="how-it-work-item">
-          <span class="number">2</span>
-          <div class="how-it-work-body">
-            <h2>Get a Tailored Quote</h2>
-            <p class="mb-5">We review feasibility and options, then provide clear pricing and a coordination plan suited to your needs.</p>
-            <ul class="ul-check list-unstyled white">
-              <li class="text-white">Transparent proposals</li>
-              <li class="text-white">Practical solutions</li>
-              <li class="text-white">Worldwide coordination</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-6 col-lg-4 mb-5 mb-lg-0" data-aos="fade" data-aos-delay="300">
-        <div class="how-it-work-item">
-          <span class="number">3</span>
-          <div class="how-it-work-body">
-            <h2>Coordinate &amp; Track</h2>
-            <p class="mb-5">We manage execution and communication, and provide shipment tracking updates when available.</p>
-            <ul class="ul-check list-unstyled white">
-              <li class="text-white">Ongoing coordination</li>
-              <li class="text-white">Delivery support</li>
-              <li class="text-white"><a href="{% url 'public_tracking' %}" class="text-white" style="text-decoration: underline;">Track a shipment</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ol class="steps-grid" data-steps>
+      <li data-step>
+        <span class="step-num" aria-hidden="true">01</span>
+        <h3>Share your requirements</h3>
+        <p>Tell us what you need, the origin and destination, and your timeline so we can plan the right approach.</p>
+      </li>
+      <li data-step>
+        <span class="step-num" aria-hidden="true">02</span>
+        <h3>Get a tailored quote</h3>
+        <p>We review feasibility and options, then provide clear pricing and a coordination plan suited to your needs.</p>
+      </li>
+      <li data-step>
+        <span class="step-num" aria-hidden="true">03</span>
+        <h3>Coordinate &amp; track</h3>
+        <p>We manage execution and communication, and provide shipment tracking updates when available. <a href="{% url 'public_tracking' %}">Track a shipment</a>.</p>
+      </li>
+    </ol>
   </div>
-</div>
+</section>
 
-<div class="site-section border-top">
-  <div class="container">
-    <div class="row text-center">
-      <div class="col-md-12">
-        <h2 class="mb-4 text-black">Work With NASIL</h2>
-        <p class="mb-4">Need procurement, supply, or logistics support? Tell us about your requirements and we’ll help you plan the next step.</p>
-        <p class="mb-0 site-cta-actions justify-content-center"><a href="{% url 'quote' %}" class="btn btn-primary py-3 px-5 text-white">Request a Quote</a> <a href="{% url 'contact' %}" class="btn btn-outline-primary py-3 px-5">Contact Us</a></p>
-      </div>
-    </div>
-  </div>
-</div>
-
+{% include "ui/cta_band.html" %}
 {% endblock %}

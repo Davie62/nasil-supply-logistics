@@ -1,0 +1,7 @@
+<script nonce="{{ csp_nonce }}">
+  try {
+    if (localStorage.getItem('nasil.dashboard.theme') === 'dark') {
+      document.documentElement.dataset.bsTheme = 'dark';
+    }
+  } catch (error) { /* Storage is optional. */ }
+</script>

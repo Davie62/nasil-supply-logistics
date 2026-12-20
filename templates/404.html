@@ -1,25 +1,19 @@
 {% extends "base.html" %}
 
 {% block title %}Page Not Found | Nasil Supply &amp; Logistics{% endblock %}
-{% block meta_description %}The page you are looking for could not be found. Return to Nasil Supply &amp; Logistics home or explore our services.{% endblock %}
+{% block meta_description %}The page you are looking for could not be found. Return to Nasil Supply &amp; Logistics home or request a quote.{% endblock %}
 
 {% block content %}
-<div class="site-section bg-light" style="min-height: 60vh; display: flex; align-items: center;">
-  <div class="container">
-    <div class="row justify-content-center text-center">
-      <div class="col-md-8">
-        <h1 class="display-4 text-primary mb-3">404</h1>
-        <h2 class="h3 text-black mb-3">Page Not Found</h2>
-        <p class="mb-4">Sorry, the page you’re looking for doesn’t exist, may have been moved, or the link may be incorrect.</p>
-        <p class="mb-4 site-cta-actions justify-content-center">
-          <a href="{% url 'home' %}" class="btn btn-primary py-2 px-4 text-white">Go to Home</a>
-          <a href="{% url 'services' %}" class="btn btn-outline-primary py-2 px-4">Our Services</a>
-          <a href="{% url 'quote' %}" class="btn btn-outline-primary py-2 px-4">Request a Quote</a>
-          <a href="{% url 'contact' %}" class="btn btn-outline-primary py-2 px-4">Contact Us</a>
-        </p>
-        <p class="mb-0 text-muted">Need to check a delivery? <a href="{% url 'public_tracking' %}">Track a shipment</a>.</p>
-      </div>
+<section class="section not-found" aria-labelledby="not-found-title">
+  <div class="container not-found-inner">
+    <p class="not-found-code">Error 404</p>
+    <h1 id="not-found-title">Page not found</h1>
+    <p class="lead">Sorry, the page you’re looking for doesn’t exist, may have been moved, or the link may be incorrect.</p>
+    <div class="not-found-actions">
+      <a class="btn action" href="{% url 'home' %}">Go to home <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <a class="btn btn-outline" href="{% url 'quote' %}">Request a quote</a>
     </div>
+    <p class="not-found-note">Need to check a delivery? <a href="{% url 'public_tracking' %}">Track a shipment</a>.</p>
   </div>
-</div>
+</section>
 {% endblock %}

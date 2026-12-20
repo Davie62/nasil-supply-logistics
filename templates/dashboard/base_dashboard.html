@@ -3,23 +3,26 @@
 <html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#231F20">
     <title>{% block title %}Dashboard{% endblock %} | NASIL</title>
-    <script nonce="{{ csp_nonce }}">try { if (localStorage.getItem('nasil.dashboard.theme') === 'dark') document.documentElement.dataset.bsTheme = 'dark'; } catch (error) { /* Storage is optional. */ }</script>
+    {% include "ui/workspace_theme.html" %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap5/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{% static 'css/dashboard-dasher.css' %}">
-    <link rel="stylesheet" href="{% static 'css/app-ui.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard-dasher.css' %}?v=20261220m">
+    <link rel="stylesheet" href="{% static 'css/app-ui.css' %}?v=20261220m">
+    <link rel="stylesheet" href="{% static 'css/unslop.css' %}?v=20261220m">
     {% block extra_css %}{% endblock %}
 </head>
 <body class="dasher-app">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 {% with route=request.resolver_match.url_name %}
-<aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-labelledby="sidebar-title">
-    <div class="sidebar-brand"><a href="{% url 'home' %}" class="brand-link"><img class="site-brand-logo site-brand-logo-on-light" src="{% static 'images/logo-header.png' %}" alt="NASIL Supply &amp; Logistics"><span class="brand-symbol" aria-hidden="true">N</span></a><button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close menu"></button></div>
+<aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-label="Workspace menu">
+    <div class="sidebar-brand"><a href="{% url 'home' %}" class="brand-link" aria-label="NASIL home"><img class="site-brand-logo site-brand-logo-on-light" src="{% static 'images/logo-header.png' %}" alt="NASIL Supply &amp; Logistics"><i class="bi bi-house-door brand-symbol" aria-hidden="true"></i></a><button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close menu"></button></div>
     <nav class="sidebar-nav" aria-label="Main navigation">
         <span class="nav-section-title">WORKSPACE</span>
         <a href="{% url 'dashboard' %}" class="sidebar-link{% if route == 'dashboard' %} active{% endif %}"{% if route == 'dashboard' %} aria-current="page"{% endif %} title="Overview"><i class="bi bi-grid" aria-hidden="true"></i><span class="nav-label">Overview</span></a>
@@ -70,7 +73,7 @@
 </div>
 <div class="modal fade" id="module-search" tabindex="-1" aria-labelledby="module-search-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-6" id="module-search-title">Jump to a module</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close search"></button></div><div class="modal-body"><label class="visually-hidden" for="module-search-input">Search modules</label><input id="module-search-input" class="form-control" type="search" placeholder="Try shipments, quotations, customers..." autocomplete="off"><nav class="module-search-results" aria-label="Module search results"></nav><p class="module-search-empty text-secondary small mt-3" hidden>No matching modules.</p><p class="text-secondary small mb-0 mt-3">Only modules you can access are listed.</p></div></div></div></div>
 <script src="{% static 'vendor/bootstrap5/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'js/dashboard.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}?v=20261220m"></script>
 {% include "ui/confirm.html" %}
 <script src="{% static 'js/app-ui.js' %}"></script>
 {% block extra_js %}{% endblock %}

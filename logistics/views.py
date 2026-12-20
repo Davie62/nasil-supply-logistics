@@ -12,8 +12,19 @@ from django.views.decorators.http import require_http_methods
 from operations.querysets import paginate, search
 
 
+SUPPLY_CATEGORIES = (
+    ("construction-supply", "Construction materials", "Cement, steel, roofing sheets and building materials."),
+    ("electrical-plumbing", "Technical supplies", "Electrical fittings, plumbing fixtures and hand tools."),
+    ("printing-branding", "Printing & branding", "Signs, branded stationery and promotional materials."),
+    ("medical", "Healthcare supplies", "Medical equipment, protective gear and consumables."),
+    ("education", "Education supplies", "Textbooks, classroom furniture and learning materials."),
+    ("office", "Office supplies", "Stationery, office furniture and equipment."),
+    ("linen", "Hospitality supplies", "Linen, kitchenware and housekeeping essentials."),
+)
+
+
 def home(request):
-    return render(request, "home.html")
+    return render(request, "home.html", {"supply_categories": SUPPLY_CATEGORIES})
 
 
 def about(request):
@@ -111,15 +122,21 @@ def quote(request):
     service_key = (request.POST.get("service") or request.GET.get("service") or "").strip().lower()
     selected_service = QUOTE_SERVICE_CONTEXTS.get(service_key)
 
-    initial = {"email": request.GET.get("fq_email", "")}
-    form = PublicQuoteForm(request.POST if request.method == "POST" else None, initial=initial)
+    # Only the completed form creates a quote. The first step just prefills contact fields.
+    starting = request.method == "POST" and request.POST.get("intent") == "start"
+    if starting:
+        initial = {key: request.POST.get(key, "").strip() for key in ("full_name", "email")}
+    else:
+        initial = {"full_name": request.GET.get("fq_name", ""), "email": request.GET.get("fq_email", "")}
+    data = request.POST if request.method == "POST" and not starting else None
+    form = PublicQuoteForm(data, initial=initial)
 
     if selected_service:
         for field_name, placeholder in selected_service.get("placeholders", {}).items():
             if field_name in form.fields:
                 form.fields[field_name].widget.attrs["placeholder"] = placeholder
 
-    if request.method == "POST" and form.is_valid():
+    if form.is_bound and form.is_valid():
         with transaction.atomic():
             customer, _ = Customer.objects.get_or_create(
                 email=form.cleaned_data["email"],
