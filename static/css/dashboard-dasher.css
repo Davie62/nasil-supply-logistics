@@ -11,11 +11,14 @@
 }
 [data-bs-theme="dark"] {
     color-scheme: dark;
-    --ds-primary: #2a7bbd; --ds-primary-hover: #3d8dcc; --ds-primary-soft: rgba(42,123,189,.24);
+    --ds-primary: #1f73b7; --ds-primary-hover: #2a7bbd; --ds-primary-soft: rgba(31,115,183,.24);
     --ds-primary-dark: #ffc34d; --ds-primary-text: #fff;
     --ds-ink: #f1f6fa; --ds-muted: #b8cadb; --ds-surface: #0b2742; --ds-soft: #123451;
     --ds-border: rgba(241,246,250,.14); --ds-dashed: rgba(241,246,250,.16); --ds-shadow: 0 8px 28px rgba(0,0,0,.28);
-    --bs-primary: #2a7bbd; --bs-primary-rgb: 42,123,189; --bs-body-color: #f1f6fa; --bs-body-bg: #06192d;
+    --bs-primary: #1f73b7; --bs-primary-rgb: 31,115,183; --bs-body-color: #f1f6fa; --bs-body-bg: #06192d;
+    --bs-border-color: rgba(241,246,250,.14); --bs-border-color-translucent: rgba(241,246,250,.12);
+    --bs-secondary-bg: #123451; --bs-tertiary-bg: #0b2742; --bs-emphasis-color: #f1f6fa;
+    --bs-secondary-color: #b8cadb; --bs-tertiary-color: rgba(241,246,250,.62);
     --warning: #ffc34d; --info: #6db7ef; --success: #6db7ef; --text-light: #7c93a8;
 }
 body.dasher-app { font-family: var(--bs-body-font-family); font-size: 14px; line-height: 1.57; color: var(--ds-ink); background: var(--bs-body-bg); }
@@ -32,7 +35,7 @@ body.dasher-app { font-family: var(--bs-body-font-family); font-size: 14px; line
 .dasher-app .btn-primary { --bs-btn-bg: var(--ds-primary); --bs-btn-border-color: var(--ds-primary); --bs-btn-hover-bg: var(--ds-primary-hover); --bs-btn-hover-border-color: var(--ds-primary-hover); --bs-btn-active-bg: var(--ds-primary-hover); --bs-btn-active-border-color: var(--ds-primary-hover); --bs-btn-color: var(--ds-primary-text); --bs-btn-hover-color: var(--ds-primary-text); --bs-btn-active-color: var(--ds-primary-text); color: var(--ds-primary-text); }
 .dasher-app .btn-light { background: var(--ds-soft); color: var(--ds-ink); border-color: var(--ds-border); }
 .dasher-app .card, .dashboard-card { border: 1px solid rgba(145,158,171,.09); border-radius: var(--ds-radius); background: var(--ds-surface); box-shadow: var(--ds-shadow); min-width: 0; }
-[data-bs-theme="dark"] .card { border-color: var(--ds-border); }
+[data-bs-theme="dark"] .dasher-app .card, [data-bs-theme="dark"] .dashboard-card { border-color: var(--ds-border); }
 .dasher-app .card-header { background: transparent; padding: 24px; border: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-radius: var(--ds-radius) var(--ds-radius) 0 0; }
 .dasher-app .card-header h2, .dasher-app .card-header h3 { font-size: 16px; font-weight: 600; line-height: 1.4; margin: 0; }
 .dasher-app .card-header p { font-size: 12px; color: var(--ds-muted); margin: 6px 0 0; }
@@ -43,6 +46,7 @@ body.dasher-app { font-family: var(--bs-body-font-family); font-size: 14px; line
 .dasher-app .app-sidebar { --bs-offcanvas-width: var(--sidebar-width); width: var(--sidebar-width); height: 100dvh; position: fixed; left: 0; top: 0; background: var(--ds-surface) !important; border-right: 1px dashed var(--ds-dashed) !important; display: flex; flex-direction: column; z-index: 1045; transition: width .2s ease; }
 .sidebar-brand { min-height: var(--topbar-height); padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
 .brand-link { display: inline-flex; align-items: center; gap: 10px; color: var(--ds-primary); }
+[data-bs-theme="dark"] .brand-link { color: var(--ds-primary-dark); }
 .brand-link:hover { color: var(--ds-primary-dark); }
 .brand-symbol { display: inline-flex; align-items: center; justify-content: center; border: 2px solid currentColor; border-radius: 8px 8px 8px 2px; width: 31px; height: 31px; font-size: 19px; font-weight: 800; line-height: 1; flex-shrink: 0; }
 .brand-name { font-weight: 800; font-size: 21px; letter-spacing: -.6px; line-height: 1; }
@@ -77,6 +81,7 @@ body.dasher-app { font-family: var(--bs-body-font-family); font-size: 14px; line
 .notification-toggle { position: relative; }
 .notification-badge { position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 10px; font-size: 10px; background: #ffc34d; color: #081e35; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid var(--ds-surface); }
 .dasher-app .dropdown-menu { background: var(--ds-surface); color: var(--ds-ink); border: 1px solid var(--ds-border); border-radius: 12px; box-shadow: 0 8px 32px rgba(28,37,46,.12); padding: 6px; }
+[data-bs-theme="dark"] .dasher-app .dropdown-menu { box-shadow: 0 12px 36px rgba(0,0,0,.45); }
 .dasher-app .dropdown-item { color: var(--ds-ink); border-radius: 6px; font-size: 13px; padding: 9px 12px; }
 .dasher-app .dropdown-item:hover { background: var(--ds-soft); }
 .notifications-menu { width: 350px; max-width: calc(100vw - 30px); }
@@ -134,6 +139,9 @@ body.dasher-app { font-family: var(--bs-body-font-family); font-size: 14px; line
 .kpi-heading h2 { font-size: 12px; font-weight: 500; margin: 0; line-height: 1.5; }
 .kpi-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
 .kpi-icon-amber { background: #ffc34d; color: #081e35; }.kpi-icon-burgundy { background: #081e35; color: #fff; }.kpi-icon-blue { background: #11558e; color: #fff; }.kpi-icon-slate { background: #0b2742; color: #fff; }
+[data-bs-theme="dark"] .kpi-icon-burgundy { background: #123451; color: #f1f6fa; }
+[data-bs-theme="dark"] .kpi-icon-blue { background: #1f73b7; color: #fff; }
+[data-bs-theme="dark"] .kpi-icon-slate { background: #496078; color: #fff; }
 .kpi-value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .kpi-value-row > strong { font-size: 28px; line-height: 1.2; letter-spacing: -.7px; font-weight: 700; }
 .kpi-value-row > strong > span { font-size: 24px; }
@@ -146,10 +154,12 @@ body.dasher-app { font-family: var(--bs-body-font-family); font-size: 14px; line
 .chart-summary { background: var(--ds-soft); padding: 8px; border-radius: 12px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 2px 0 25px; }
 .chart-summary > div { padding: 13px 14px; }
 .chart-summary-primary { background: var(--ds-surface); border-radius: 9px; box-shadow: 0 1px 3px rgba(145,158,171,.16); }
+[data-bs-theme="dark"] .chart-summary-primary { box-shadow: none; border: 1px solid var(--ds-border); }
 .chart-summary span { display: flex; align-items: center; gap: 6px; color: var(--ds-muted); font-size: 10px; white-space: nowrap; }
 .chart-summary strong { display: block; color: var(--ds-ink); font-size: 23px; font-weight: 600; margin-top: 8px; }
 .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .bookings-chart { color: var(--ds-primary); margin-top: 10px; }
+[data-bs-theme="dark"] .bookings-chart { color: #6db7ef; }
 .bookings-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
 .chart-gridline { stroke: var(--ds-dashed); stroke-dasharray: 3 4; stroke-width: .8; }
 .chart-axis-label { fill: var(--ds-muted); font-size: 10px; font-family: var(--bs-body-font-family); }
@@ -204,12 +214,13 @@ body.dasher-app { font-family: var(--bs-body-font-family); font-size: 14px; line
 .planned-modules { margin-top: 26px; }.planned-modules > div { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--ds-muted); margin-top: 15px; }.planned-modules i { font-size: 15px; }.planned-label { font-size: 8px; padding: 1px 5px; border-radius: 4px; background: var(--ds-soft); border: 1px solid var(--ds-border); margin-left: auto; }.planned-modules p { font-size: 10px; color: var(--ds-muted); line-height: 1.7; margin: 16px 0 0; }
 .module-search-results { display: grid; gap: 4px; margin-top: 16px; max-height: 320px; overflow-y: auto; }.module-search-results a { display: flex; align-items: center; gap: 12px; padding: 11px; border-radius: 7px; color: var(--ds-ink); font-size: 13px; }.module-search-results a:hover { background: var(--ds-primary-soft); color: var(--ds-primary-dark); }.module-search-results a[hidden] { display: none; }
 .dasher-app .form-control, .dasher-app .form-select { border-color: var(--ds-dashed); background-color: var(--ds-surface); color: var(--ds-ink); border-radius: 8px; }
-.dasher-app .form-control:focus, .dasher-app .form-select:focus { border-color: var(--ds-primary); box-shadow: 0 0 0 3px rgba(248,157,19,.16); }
+.dasher-app .form-control:focus, .dasher-app .form-select:focus { border-color: var(--ds-primary); box-shadow: 0 0 0 3px rgba(42,123,189,.22); }
 .workflow-page { overflow: hidden; }.workflow-header { align-items: center !important; }.workflow-header h1, .workflow-header h2 { font-size: 22px !important; font-weight: 700 !important; letter-spacing: -.5px; margin-bottom: 8px !important; }.eyebrow { display: block; font-size: 9px; letter-spacing: .1em; color: var(--ds-primary-dark); font-weight: 700; margin-bottom: 8px; }
 .workflow-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--ds-primary); color: var(--ds-primary-text); border: 1px solid var(--ds-primary); border-radius: 8px; padding: 10px 16px; font-size: 12px; font-weight: 600; white-space: nowrap; }.workflow-button:hover { background: var(--ds-primary-hover); color: var(--ds-primary-text); }.workflow-button.secondary { background: var(--ds-surface); color: var(--ds-ink); border-color: var(--ds-dashed); }
 .workflow-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 24px 22px; }.table-search { max-width: 320px; position: relative; width: 100%; }.table-search > i { position: absolute; left: 13px; top: 11px; color: var(--ds-muted); }.table-search input { font-size: 12px; padding: 10px 12px 10px 37px; }.table-result-count { font-size: 11px; color: var(--ds-muted); white-space: nowrap; }
 .workflow-table-wrap { overflow-x: auto; }.workflow-table { width: 100%; border-collapse: collapse; }.workflow-table th { background: var(--ds-soft); color: var(--ds-muted); font-size: 11px; font-weight: 500; text-align: left; padding: 14px 24px; white-space: nowrap; }.workflow-table td { color: var(--ds-ink); font-size: 12px; padding: 18px 24px; border-bottom: 1px dashed var(--ds-dashed); }.workflow-table td a { color: var(--ds-primary-dark); font-weight: 600; }.workflow-table tbody tr:last-child td { border-bottom: 0; }.workflow-table .workflow-empty { text-align: center; padding: 48px 24px; color: var(--ds-muted); }.table-no-results[hidden] { display: none; }
-.workflow-form-page { max-width: 880px; }.workflow-form { padding: 0 28px 30px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }.workflow-field { min-width: 0; }.workflow-field label { color: var(--ds-ink); font-size: 12px; font-weight: 600; margin-bottom: 7px; display: block; }.workflow-field .form-control { width: 100%; min-height: 42px; font-size: 13px; padding: 10px 12px; }.workflow-field textarea { min-height: 110px; }.workflow-field-wide, .workflow-form > .form-errors, .workflow-form > button { grid-column: 1 / -1; }.workflow-form > button { justify-self: start; }.workflow-error { color: #b71d18; font-size: 11px; display: block; margin-top: 6px; }.workflow-help { color: var(--ds-muted); font-size: 11px; display: block; margin-top: 6px; }.workflow-field input[type="checkbox"] { width: 18px; height: 18px; min-height: auto; padding: 0; }
+.workflow-form-page { max-width: 880px; }.workflow-form { padding: 0 28px 30px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }.workflow-field { min-width: 0; }.workflow-field label { color: var(--ds-ink); font-size: 12px; font-weight: 600; margin-bottom: 7px; display: block; }.workflow-field .form-control { width: 100%; min-height: 42px; font-size: 13px; padding: 10px 12px; }.workflow-field textarea { min-height: 110px; }.workflow-field-wide, .workflow-form > .form-errors, .workflow-form > button { grid-column: 1 / -1; }.workflow-form > button { justify-self: start; }.workflow-error { color: #b71d18; font-size: 11px; display: block; margin-top: 6px; }
+[data-bs-theme="dark"] .workflow-error { color: #ff938e; }.workflow-help { color: var(--ds-muted); font-size: 11px; display: block; margin-top: 6px; }.workflow-field input[type="checkbox"] { width: 18px; height: 18px; min-height: auto; padding: 0; }
 .message-detail { margin: 0; padding: 0 28px 24px; font-size: 13px; }.message-detail dt { margin-top: 17px; color: var(--ds-muted); font-size: 11px; }.message-detail dd { margin-top: 7px; overflow-wrap: anywhere; }.workflow-page > form:not(.workflow-form) { margin: 0 28px 28px; }
 .module-placeholder { padding: 65px 30px; text-align: center; }.module-placeholder-icon { font-size: 35px; color: var(--ds-primary); margin-bottom: 20px; }.module-placeholder h2 { font-size: 25px; }.module-placeholder p { color: var(--ds-muted); font-size: 13px; }.module-placeholder-status { display: inline-flex; align-items: center; gap: 8px; color: #081e35; background: rgba(255,195,77,.24); border-radius: 6px; padding: 5px 10px; font-size: 12px; margin: 15px 0 25px; }
 [data-bs-theme="dark"] .module-placeholder-status { color: #ffc34d; background: rgba(255,195,77,.14); }.module-placeholder .primary-button { display: block; color: var(--ds-primary-dark); font-weight: 600; font-size: 12px; }
@@ -252,7 +263,7 @@ body.dasher-app { font-family: var(--bs-body-font-family); font-size: 14px; line
 .active-filter span, .active-filter a { display: inline-flex; align-items: center; gap: 8px; }.active-filter a { color: inherit; font-size: 11px; font-weight: 600; }
 /* Django's native Select widgets also inherit the shared field styling. */
 .workflow-field select { width: 100%; min-height: 42px; border: 1px solid var(--ds-dashed); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--ds-ink); background-color: var(--ds-surface); appearance: auto; }
-.workflow-field select:focus { border-color: var(--ds-primary); box-shadow: 0 0 0 3px rgba(248,157,19,.16); }
+.workflow-field select:focus { border-color: var(--ds-primary); box-shadow: 0 0 0 3px rgba(42,123,189,.22); }
 .dasher-app .form-check-input:checked { background-color: var(--ds-primary); border-color: var(--ds-primary); }
 /* Keep absolutely positioned screen-reader labels within the table's scroll area. */
 .table-responsive, .workflow-table-wrap { position: relative; max-width: 100%; min-width: 0; }

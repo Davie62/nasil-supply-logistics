@@ -1,16 +1,18 @@
 /* Shared staff/customer entry points use the NASIL brochure palette. */
-:root { --login-navy:#114D84; --login-burgundy:#661216; --login-gold:#EEAF1E; --login-blue:#1389CA; --login-ink:#231F20; --login-muted:#36383E; --login-link:#661216; }
+:root { --login-navy:#081e35; --login-header-bg:#081e35; --login-sea:#11558e; --login-gold:#ffc34d; --login-blue:#2a7bbd; --login-ink:#081e35; --login-muted:#496078; --login-link:#11558e; --login-footer-bg:#f1f6fa; }
 * { box-sizing:border-box; }
-body.nasil-login { margin:0; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; color:var(--login-ink); background:#ededed; font:15px/1.55 "Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+body.nasil-login { margin:0; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; color:var(--login-ink); background:#f1f6fa; font:15px/1.55 "Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 .nasil-login a { color:var(--login-link); text-underline-offset:3px; }
-.nasil-login a:hover { color:#114D84; }
+.nasil-login a:hover { color:var(--login-navy); }
 .nasil-login input,.nasil-login button { font:inherit; }
 .nasil-login :focus-visible { outline:3px solid var(--login-blue); outline-offset:4px; }
 .login-skip { position:absolute; left:20px; top:-80px; z-index:5; background:white; padding:12px; border-radius:6px; }
 .login-skip:focus { top:12px; }
-.login-header { min-height:80px; padding:14px clamp(24px,4vw,72px); background:var(--login-navy); color:#fff; display:flex; align-items:center; justify-content:space-between; gap:24px; box-shadow:0 2px 18px #0b1c2c33; }
-.nasil-login .login-brand { display:inline-flex; align-items:center; color:#fff; text-decoration:none; line-height:0; }
+.login-header { min-height:80px; padding:16px clamp(24px,4vw,72px); background:var(--login-header-bg); color:#fff; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.nasil-login .login-brand { display:flex; align-items:center; gap:12px; color:#fff; text-decoration:none; font-size:28px; font-weight:800; letter-spacing:-.7px; line-height:1; }
 .login-brand-logo { display:block; width:auto; height:48px; max-width:154px; object-fit:contain; object-position:left center; }
+.login-brand-mark { width:43px; height:43px; display:grid; place-items:center; border:2px solid currentColor; border-radius:9px 9px 9px 2px; font-size:28px; font-weight:700; }
+.login-brand small { display:block; margin-top:6px; font-size:10px; letter-spacing:.5px; font-weight:600; }
 .login-header nav { display:flex; align-items:center; gap:25px; font-size:12px; font-weight:600; }
 .login-header nav a { color:#fff; text-decoration:none; }
 .login-header nav a:hover { text-decoration:underline; }
@@ -18,42 +20,43 @@ body.nasil-login { margin:0; min-height:100vh; min-height:100dvh; display:flex; 
 .login-header-divider { height:20px; width:1px; background:#ffffff66; }
 .login-language { white-space:nowrap; }
 .login-language span { padding-inline:8px; opacity:.5; }
-.login-stage { flex:1; position:relative; isolation:isolate; display:flex; justify-content:center; align-items:center; padding:56px 24px; background:#2b3439 url('../images/hero_bg_4.jpg') center 58% / cover no-repeat; }
-.login-stage::before { content:""; position:absolute; inset:0; background:rgba(17,23,28,.58); z-index:-1; }
-.login-card { position:relative; width:100%; max-width:600px; background:#fff; border-radius:12px; padding:42px 48px 30px; box-shadow:0 18px 60px #00000026; overflow:hidden; }
-.login-card::before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg,var(--login-navy) 0%,var(--login-burgundy) 68%,var(--login-gold) 100%); }
-.login-eyebrow { display:block; font-size:10px; letter-spacing:1.6px; font-weight:700; color:var(--login-burgundy); margin-bottom:10px; }
+.login-stage { flex:1; position:relative; isolation:isolate; display:flex; justify-content:center; align-items:center; padding:56px 24px; background:#081e35 url('../images/hero_bg_4.jpg') center 58% / cover no-repeat; }
+.login-stage::before { content:""; position:absolute; inset:0; z-index:-2; background:linear-gradient(180deg, var(--login-header-bg) 0%, var(--login-header-bg) 4%, rgba(8,30,53,.9) 8%, rgba(8,30,53,.65) 16%, rgba(8,30,53,.32) 34%, rgba(8,30,53,0) 58%); }
+.login-stage::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(241,246,250,0) 82%, var(--login-footer-bg) 100%), linear-gradient(180deg, rgba(8,30,53,.18) 0%, rgba(8,30,53,.42) 45%, rgba(8,30,53,.58) 100%); }
+.login-card { width:100%; max-width:600px; background:#fff; color:#081e35; --login-ink:#081e35; --login-muted:#496078; --login-link:#11558e; --login-blue:#2a7bbd; --login-sea:#11558e; --login-navy:#081e35; --login-gold:#ffc34d; border-radius:12px; padding:42px 48px 30px; box-shadow:0 18px 60px #081e3540; }
+.login-eyebrow { display:block; font-size:10px; letter-spacing:1.6px; font-weight:700; color:var(--login-sea); margin-bottom:10px; }
 .login-card h1 { font-size:32px; line-height:1.25; letter-spacing:-.8px; font-weight:750; margin:0 0 20px; }
-.login-intro { color:#505860; font-size:14px; margin-bottom:27px; }
+.login-intro { color:var(--login-muted); font-size:14px; margin-bottom:27px; }
 .login-intro p { margin:0; }
 .login-form { display:grid; gap:19px; }
 .login-field { position:relative; border:1px solid #9a9da1; border-radius:12px; background:white; transition:border-color .15s,box-shadow .15s; }
-.login-field:focus-within { border-color:var(--login-blue); box-shadow:0 0 0 3px rgba(19,137,202,.20); }
-.login-field label { position:absolute; left:16px; top:8px; font-size:11px; line-height:1.4; font-weight:600; color:#60666c; pointer-events:none; }
-.login-field label span { color:var(--login-burgundy); }
+.login-field:focus-within { border-color:var(--login-blue); box-shadow:0 0 0 3px rgba(42,123,189,.22); }
+.login-field label { position:absolute; left:16px; top:8px; font-size:11px; line-height:1.4; font-weight:600; color:var(--login-muted); pointer-events:none; }
+.login-field label span { color:var(--login-sea); }
 .login-field input { width:100%; height:65px; border:0; border-radius:12px; padding:26px 16px 8px; font-size:15px; color:var(--login-ink); background:transparent; }
 .login-field input::placeholder { color:#777d83; opacity:1; }
 .login-field input:focus { outline:none; }
 .login-password-field input { padding-right:58px; }
 .login-password-toggle { position:absolute; right:9px; top:12px; width:40px; height:40px; display:grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#4b5055; cursor:pointer; }
 .login-password-toggle[hidden] { display:none; }
-.login-password-toggle:hover { background:rgba(19,137,202,.10); }
+.login-password-toggle:hover { background:rgba(17,85,142,.10); }
 .login-password-toggle svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .login-eye-slash { display:none; }
 .login-password-toggle[aria-pressed=true] .login-eye-slash { display:block; }
 .login-options { display:flex; justify-content:space-between; align-items:center; gap:15px; margin:8px 0 10px; font-size:13px; }
 .login-options>a { font-weight:600; }
 .login-remember { display:flex; align-items:center; gap:10px; cursor:pointer; }
-.login-remember input { width:23px; height:23px; accent-color:var(--login-navy); margin:0; cursor:pointer; }
+.login-remember input { width:23px; height:23px; accent-color:var(--login-sea); margin:0; cursor:pointer; }
 .login-submit { width:100%; min-height:56px; border:1px solid var(--login-navy); border-radius:12px; background:var(--login-navy); color:#fff; font-weight:700 !important; font-size:16px !important; cursor:pointer; transition:background .15s; }
-.login-submit:hover { background:var(--login-burgundy); border-color:var(--login-burgundy); }
+.login-submit:hover { background:var(--login-sea); border-color:var(--login-sea); }
 .login-note { font-size:11px; line-height:1.9; color:var(--login-muted); margin:19px 0 0; text-align:center; }
 .login-note a { font-weight:600; }
-.login-footer { min-height:58px; display:flex; align-items:center; flex-wrap:wrap; gap:20px; padding:10px clamp(24px,4vw,72px); font-size:11px; background:#ededed; }
-.nasil-login .login-footer-brand { display:inline-flex; align-items:center; padding:5px 11px; border-radius:8px; background:var(--login-navy); line-height:0; text-decoration:none; }
-.login-footer-logo { display:block; width:108px; height:auto; max-height:43px; object-fit:contain; }
+.login-footer { min-height:64px; display:flex; align-items:center; flex-wrap:wrap; gap:20px; padding:12px clamp(24px,4vw,72px); font-size:11px; background:var(--login-footer-bg); }
+.nasil-login .login-footer-brand { display:inline-flex; align-items:center; line-height:0; text-decoration:none; }
+.nasil-login .login-footer-logo { height:34px; max-width:150px; filter: brightness(0) saturate(100%) invert(16%) sepia(38%) saturate(2080%) hue-rotate(172deg) brightness(92%); }
+[data-bs-theme="dark"] .nasil-login .login-footer-logo { filter:none; }
 .login-footer>a:not(.login-footer-brand) { color:var(--login-ink); font-weight:600; }
-.login-copyright { margin-left:auto; color:#535960; }
+.login-copyright { margin-left:auto; color:var(--login-muted); }
 .login-alert { padding:12px 15px; border:1px solid #efb3a5; background:#fff4f0; color:#96311d; font-size:12px; border-radius:8px; margin:0 0 20px; }
 .login-alert p,.login-alert ul { margin:0; }
 .login-alert ul,.login-field-errors ul { list-style:none; padding:0; }
@@ -65,7 +68,7 @@ body.nasil-login { margin:0; min-height:100vh; min-height:100dvh; display:flex; 
 .registration-form .workflow-help,.registration-help { display:block; font-size:11px; color:var(--login-muted); margin:6px 0 0; }
 .registration-form .workflow-error,.registration-form .form-errors { color:#96311d; font-size:12px; }
 .registration-form .errorlist { padding:0; list-style:none; }
-.registration-preview { background:rgba(238,175,30,.18); border:1px solid #EEAF1E; border-radius:9px; padding:14px; font-size:12px; margin-bottom:22px; }
+.registration-preview { background:rgba(255,195,77,.20); border:1px solid var(--login-gold); border-radius:9px; padding:14px; font-size:12px; margin-bottom:22px; }
 .registration-preview p { margin:6px 0; }
 .registration-resend { text-align:center; margin-top:18px; }
 .registration-resend button { border:0; padding:8px; background:transparent; color:var(--login-link); text-decoration:underline; text-underline-offset:3px; font-size:13px; cursor:pointer; }
@@ -79,7 +82,7 @@ body.nasil-login { margin:0; min-height:100vh; min-height:100dvh; display:flex; 
 .security-recovery-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; list-style: none; }
 .security-recovery-codes code { overflow-wrap: anywhere; }
 @media (max-width: 400px) { .security-recovery-codes { grid-template-columns: 1fr; } }
-.security-signout { margin-top: 16px; border: 0; background: none; color: #9c4700; text-decoration: underline; }
+.security-signout { margin-top: 16px; border: 0; background: none; color: var(--login-link); text-decoration: underline; }
 .nasil-login .login-form p label { display: block; margin-bottom: 8px; font-weight: 600; }
 .nasil-login .login-form p input { box-sizing: border-box; width: 100%; padding: 14px; border: 1px solid #ccd0d6; border-radius: 10px; font-size: 16px; }
 .nasil-login .errorlist { padding-left: 20px; color: #a42624; }
@@ -90,23 +93,14 @@ body.nasil-login { margin:0; min-height:100vh; min-height:100dvh; display:flex; 
   --login-muted: #b8cadb;
   --login-link: #93d1ff;
   --login-blue: #93d1ff;
-  --login-burgundy: #ffc34d;
-  --login-navy: #2069a5;
+  --login-gold: #ffc34d;
+  --login-navy: #1f73b7;
+  --login-footer-bg: #0b2742;
+  --login-header-bg: #081e35;
   --ui-surface: #0b2742;
   --ui-text: var(--login-ink);
   --ui-border: #365672;
   background: #06192d;
 }
-[data-bs-theme="dark"] .nasil-login :is(.login-card, .login-footer, .login-skip) { background: var(--ui-surface); }
-[data-bs-theme="dark"] .nasil-login :is(.login-field, .registration-form input, .login-form p input) {
-  color: var(--login-ink);
-  background: #06192d;
-  border-color: #557894;
-}
-[data-bs-theme="dark"] .nasil-login :is(.login-intro, .login-copyright, .login-password-toggle, .login-field label) { color: var(--login-muted); }
-[data-bs-theme="dark"] .nasil-login input::placeholder { color: #9fb5ca; }
-[data-bs-theme="dark"] .nasil-login :is(.login-field:focus-within, input:focus) { border-color: var(--login-blue); }
-[data-bs-theme="dark"] .nasil-login .login-submit:hover { background: #195884; border-color: #195884; }
-[data-bs-theme="dark"] .nasil-login :is(a:hover, .security-signout) { color: var(--login-burgundy); }
-[data-bs-theme="dark"] .nasil-login :is(.login-alert, .login-field-errors, .errorlist, .workflow-error, .form-errors) { color: #ffbbb9; }
-[data-bs-theme="dark"] .nasil-login .login-alert { background: #402637; border-color: #99525b; }
+[data-bs-theme="dark"] .nasil-login :is(.login-footer, .login-skip) { background: var(--login-footer-bg); }
+[data-bs-theme="dark"] .nasil-login .login-footer a:hover { color: var(--login-gold); }

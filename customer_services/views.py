@@ -36,8 +36,6 @@ def limited():
 @require_http_methods(["GET", "POST"])
 @sensitive_post_parameters("password")
 def portal_login(request):
-    if request.user.is_authenticated:
-        return redirect("dashboard" if request.user.is_staff else "portal_dashboard")
     form = PortalLoginForm(request.POST if request.method == "POST" else None)
     if request.method == "POST":
         if not allow_request(request, "portal-login", 30, 600):

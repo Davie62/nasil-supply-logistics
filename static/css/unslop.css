@@ -25,7 +25,7 @@
   --unslop-surface: #0b2742;
   --unslop-raised: #123451;
   --unslop-hairline: rgba(241, 246, 250, .14);
-  --unslop-blue: #2069a5;
+  --unslop-blue: #6db7ef;
   --unslop-blue-strong: #ffc34d;
   --unslop-amber: #ffc34d;
   --unslop-active-bg: rgba(42, 123, 189, .24);
@@ -135,7 +135,7 @@
 .dasher-app .welcome-banner h2 { letter-spacing: -.03em; }
 .dasher-app .welcome-banner h2 > span { display: none; }
 .dasher-app .welcome-banner p { max-width: 52ch; }
-.dasher-app .welcome-actions .btn-dark { background: var(--unslop-blue); border-color: var(--unslop-blue); }
+.dasher-app .welcome-actions .btn-dark { background: var(--ds-primary); border-color: var(--ds-primary); }
 .dasher-app .kpi-card,
 .dasher-app .next-step-card,
 .dasher-app .analytics-grid > .card,
@@ -176,6 +176,29 @@
 .dasher-app .btn-light,
 .dasher-app .btn-outline-secondary { background: var(--unslop-surface); color: var(--unslop-ink); border-color: var(--unslop-hairline); }
 
+@media (min-width: 992px) {
+  .dasher-app.sidebar-collapsed .sidebar-brand { padding: 20px 12px; }
+  .dasher-app.sidebar-collapsed .sidebar-nav { padding: 8px 12px 20px; }
+  .dasher-app.sidebar-collapsed .sidebar-link { justify-content: center; gap: 0; height: 44px; min-height: 44px; padding: 0; }
+  .dasher-app.sidebar-collapsed .sidebar-help { justify-content: center; }
+  .dasher-app.sidebar-collapsed .nav-label,
+  .dasher-app.sidebar-collapsed .nav-external,
+  .dasher-app.sidebar-collapsed .nav-planned,
+  .dasher-app.sidebar-collapsed .workspace-label,
+  .dasher-app.sidebar-collapsed .brand-name { display: none !important; }
+  .dasher-app.sidebar-collapsed .nav-section-title {
+    display: block;
+    height: 0;
+    margin: 12px 0 6px;
+    padding: 0;
+    border-top: 1px dashed var(--unslop-hairline);
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+  }
+}
+
 /* Portal: flatter records, fewer decorative surfaces, clear route context. */
 .portal-app { background: var(--unslop-page); }
 .portal-app .portal-card,
@@ -195,7 +218,9 @@
 .portal-app .portal-nav a { border-radius: var(--unslop-radius-control); }
 .portal-app .portal-nav a[aria-current="page"] { border-left: 2px solid var(--unslop-amber); }
 .portal-app .portal-welcome {
-  background: #eef3f6;
+  color: var(--unslop-ink);
+  background-color: var(--unslop-surface);
+  background-image: var(--unslop-banner-image);
   border: 1px solid var(--unslop-hairline);
   box-shadow: none;
 }

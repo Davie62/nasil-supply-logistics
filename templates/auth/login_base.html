@@ -10,9 +10,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/login.css' %}?v=20261220m">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}?v=20261221c">
     <script src="{% static 'js/login.js' %}" defer></script>
-<link rel="stylesheet" href="{% static 'css/app-ui.css' %}?v=20261220m">
+<link rel="stylesheet" href="{% static 'css/app-ui.css' %}?v=20261221a">
 <script src="{% static 'js/app-ui.js' %}" defer></script>
 </head>
 <body class="nasil-login">
@@ -39,7 +39,7 @@
             <p class="login-note">{% block login_note %}{% endblock %}</p>
         </section>
     </main>
-    <footer class="login-footer"><a class="login-footer-brand" href="{% url 'home' %}">NASIL<span>Supply &amp; Logistics</span></a><a href="{% url 'contact' %}">Contact support</a><span class="login-copyright">&copy; {% now 'Y' %} NASIL Supply &amp; Logistics. All rights reserved.</span></footer>
+    <footer class="login-footer"><a class="login-footer-brand" href="{% url 'home' %}" aria-label="NASIL Supply &amp; Logistics home"><img class="site-brand-logo login-footer-logo" src="{% static 'images/logo-header.png' %}" alt="NASIL Supply &amp; Logistics"></a><a href="{% url 'contact' %}">Contact support</a><span class="login-copyright">&copy; {% now 'Y' %} NASIL Supply &amp; Logistics. All rights reserved.</span></footer>
 {% include "ui/toasts.html" %}
 </body>
 </html>

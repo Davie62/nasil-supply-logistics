@@ -14,10 +14,6 @@ from django.views.decorators.http import require_http_methods
 @require_http_methods(["GET", "POST"])
 @sensitive_post_parameters("password")
 def login_view(request):
-    # If already logged in
-    if request.user.is_authenticated:
-        return redirect("dashboard" if request.user.is_staff else "portal_dashboard")
-
     if request.method == "POST":
 
         username = request.POST.get("username")

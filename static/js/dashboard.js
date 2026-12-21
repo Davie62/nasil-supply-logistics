@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const themeButton = document.querySelector("[data-theme-toggle]");
     const syncThemeColor = () => {
-        const color = document.documentElement.dataset.bsTheme === "dark" ? "#06192d" : "#ffffff";
+        const color = document.documentElement.dataset.bsTheme === "dark" ? "#06192d" : "#f1f6fa";
         document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content", color));
     };
     const updateThemeButton = () => {

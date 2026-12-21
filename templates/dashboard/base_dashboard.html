@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#231F20">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1f6fa">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#06192d">
     <title>{% block title %}Dashboard{% endblock %} | NASIL</title>
     {% include "ui/workspace_theme.html" %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,9 +13,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap5/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/dashboard-dasher.css' %}?v=20261220m">
-    <link rel="stylesheet" href="{% static 'css/app-ui.css' %}?v=20261220m">
-    <link rel="stylesheet" href="{% static 'css/unslop.css' %}?v=20261220m">
+    <link rel="stylesheet" href="{% static 'css/dashboard-dasher.css' %}?v=20261221a">
+    <link rel="stylesheet" href="{% static 'css/app-ui.css' %}?v=20261221a">
+    <link rel="stylesheet" href="{% static 'css/unslop.css' %}?v=20261221a">
     {% block extra_css %}{% endblock %}
 </head>
 <body class="dasher-app">
@@ -33,21 +33,21 @@
         {% if perms.shipments.view_shipment %}<a href="{% url 'shipment_list' %}" class="sidebar-link{% if 'shipment' in route %} active{% endif %}" title="Shipments"><i class="bi bi-truck" aria-hidden="true"></i><span class="nav-label">Shipments</span></a>{% endif %}
         {% if perms.customers.view_customer %}<a href="{% url 'customer_list' %}" class="sidebar-link{% if 'customer' in route %} active{% endif %}" title="Customers"><i class="bi bi-people" aria-hidden="true"></i><span class="nav-label">Customers</span></a>{% endif %}
         <span class="nav-section-title">OPERATIONS</span>
-        {% if perms.inventory.view_product %}<a href="{% url 'inventory:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'inventory' %} active{% endif %}"><i class="bi bi-boxes" aria-hidden="true"></i><span class="nav-label">Stock &amp; warehouses</span></a>{% endif %}
-        {% if perms.procurement.view_procurementrequest %}<a href="{% url 'procurement:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'procurement' %} active{% endif %}"><i class="bi bi-cart-check" aria-hidden="true"></i><span class="nav-label">Procurement</span></a>{% endif %}
-        {% if perms.fleet.view_vehicle %}<a href="{% url 'fleet:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'fleet' %} active{% endif %}"><i class="bi bi-truck-front" aria-hidden="true"></i><span class="nav-label">Fleet operations</span></a>{% endif %}
+        {% if perms.inventory.view_product %}<a href="{% url 'inventory:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'inventory' %} active{% endif %}" title="Stock &amp; warehouses"><i class="bi bi-boxes" aria-hidden="true"></i><span class="nav-label">Stock &amp; warehouses</span></a>{% endif %}
+        {% if perms.procurement.view_procurementrequest %}<a href="{% url 'procurement:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'procurement' %} active{% endif %}" title="Procurement"><i class="bi bi-cart-check" aria-hidden="true"></i><span class="nav-label">Procurement</span></a>{% endif %}
+        {% if perms.fleet.view_vehicle %}<a href="{% url 'fleet:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'fleet' %} active{% endif %}" title="Fleet operations"><i class="bi bi-truck-front" aria-hidden="true"></i><span class="nav-label">Fleet operations</span></a>{% endif %}
         {% if perms.core.view_contactmessage %}<a href="{% url 'contact_message_list' %}" class="sidebar-link{% if 'contact_message' in route %} active{% endif %}" title="Enquiries"><i class="bi bi-chat-left-text" aria-hidden="true"></i><span class="nav-label">Enquiries</span></a>{% endif %}
         {% if perms.logistics.view_carrier %}<a href="{% url 'carrier_list' %}" class="sidebar-link{% if 'carrier' in route %} active{% endif %}" title="Carriers"><i class="bi bi-buildings" aria-hidden="true"></i><span class="nav-label">Carriers</span></a>{% endif %}
         {% if perms.logistics.view_service %}<a href="{% url 'service_list' %}" class="sidebar-link{% if 'service' in route %} active{% endif %}" title="Services"><i class="bi bi-layers" aria-hidden="true"></i><span class="nav-label">Services</span></a>{% endif %}
         {% if perms.accounts.view_employeeprofile %}<a href="{% url 'staff_list' %}" class="sidebar-link{% if 'staff' in route %} active{% endif %}" title="Team"><i class="bi bi-person-badge" aria-hidden="true"></i><span class="nav-label">Team</span></a>{% endif %}
         <span class="nav-section-title">MANAGEMENT</span>
-        {% if perms.finance.view_payment %}<a href="{% url 'finance:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'finance' %} active{% endif %}"><i class="bi bi-cash-stack" aria-hidden="true"></i><span class="nav-label">Finance &amp; reconciliation</span></a>{% endif %}
-        {% if perms.integrations.view_integrationjob %}<a href="{% url 'integrations:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'integrations' %} active{% endif %}"><i class="bi bi-plug" aria-hidden="true"></i><span class="nav-label">Integration hub</span></a>{% endif %}
+        {% if perms.finance.view_payment %}<a href="{% url 'finance:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'finance' %} active{% endif %}" title="Finance &amp; reconciliation"><i class="bi bi-cash-stack" aria-hidden="true"></i><span class="nav-label">Finance &amp; reconciliation</span></a>{% endif %}
+        {% if perms.integrations.view_integrationjob %}<a href="{% url 'integrations:home' %}" class="sidebar-link{% if request.resolver_match.namespace == 'integrations' %} active{% endif %}" title="Integration hub"><i class="bi bi-plug" aria-hidden="true"></i><span class="nav-label">Integration hub</span></a>{% endif %}
         {% if perms.payments.view_invoice %}<a href="{% url 'staff_invoice_list' %}" class="sidebar-link{% if 'staff_invoice' in route %} active{% endif %}" title="Invoices"><i class="bi bi-receipt" aria-hidden="true"></i><span class="nav-label">Invoices</span></a>{% endif %}
         {% if perms.operations.view_reports %}<a href="{% url 'operations_reports' %}" class="sidebar-link{% if route == 'operations_reports' %} active{% endif %}" title="Reports"><i class="bi bi-bar-chart" aria-hidden="true"></i><span class="nav-label">Reports</span></a>{% endif %}
         {% if perms.operations.view_businesssettings %}<a href="{% url 'operations_settings' %}" class="sidebar-link{% if route == 'operations_settings' %} active{% endif %}" title="Settings"><i class="bi bi-gear" aria-hidden="true"></i><span class="nav-label">Settings</span></a>{% endif %}
     </nav>
-    <div class="sidebar-bottom"><a href="{% url 'faq' %}" class="sidebar-help"><i class="bi bi-question-circle" aria-hidden="true"></i><span class="nav-label">Help &amp; support</span><i class="bi bi-arrow-up-right nav-external" aria-hidden="true"></i></a><div class="workspace-label"><span class="workspace-dot" aria-hidden="true"></span><span class="nav-label">NASIL workspace</span></div></div>
+    <div class="sidebar-bottom"><a href="{% url 'faq' %}" class="sidebar-help" title="Help &amp; support"><i class="bi bi-question-circle" aria-hidden="true"></i><span class="nav-label">Help &amp; support</span><i class="bi bi-arrow-up-right nav-external" aria-hidden="true"></i></a><div class="workspace-label"><span class="workspace-dot" aria-hidden="true"></span><span class="nav-label">NASIL workspace</span></div></div>
 </aside>
 {% endwith %}
 {% include "ui/toasts.html" %}
@@ -73,7 +73,7 @@
 </div>
 <div class="modal fade" id="module-search" tabindex="-1" aria-labelledby="module-search-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-6" id="module-search-title">Jump to a module</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close search"></button></div><div class="modal-body"><label class="visually-hidden" for="module-search-input">Search modules</label><input id="module-search-input" class="form-control" type="search" placeholder="Try shipments, quotations, customers..." autocomplete="off"><nav class="module-search-results" aria-label="Module search results"></nav><p class="module-search-empty text-secondary small mt-3" hidden>No matching modules.</p><p class="text-secondary small mb-0 mt-3">Only modules you can access are listed.</p></div></div></div></div>
 <script src="{% static 'vendor/bootstrap5/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'js/dashboard.js' %}?v=20261220m"></script>
+<script src="{% static 'js/dashboard.js' %}?v=20261221a"></script>
 {% include "ui/confirm.html" %}
 <script src="{% static 'js/app-ui.js' %}"></script>
 {% block extra_js %}{% endblock %}
