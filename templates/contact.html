@@ -4,6 +4,10 @@
 {% block title %}Contact us | Nasil Supply &amp; Logistics{% endblock %}
 {% block meta_description %}Contact Nasil Supply &amp; Logistics in Kampala, Uganda for procurement, supply, warehousing, transport, and import-export support.{% endblock %}
 
+{% block extra_head %}
+{% include "partials/breadcrumb_ld.html" with crumb="Contact Us" %}
+{% endblock %}
+
 {% block content %}
 {% include "ui/page_cover.html" with title="Contact us" crumb="Contact" deck="Tell us what you need supplied or moved, or ask a question about an existing request." %}
 

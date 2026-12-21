@@ -3,6 +3,10 @@
 {% block title %}Terms &amp; Conditions | Nasil Supply &amp; Logistics{% endblock %}
 {% block meta_description %}Review the Nasil Supply &amp; Logistics terms and conditions for using our website, requesting quotes, and engaging with our supply and logistics services.{% endblock %}
 
+{% block extra_head %}
+{% include "partials/breadcrumb_ld.html" with crumb="Terms & Conditions" %}
+{% endblock %}
+
 {% block content %}
 
 {% include "ui/page_cover.html" with title="Terms & conditions" crumb="Terms & Conditions" deck="The terms that govern use of the Nasil Supply & Logistics website, quote requests, contact forms, shipment tracking, and portal access." %}

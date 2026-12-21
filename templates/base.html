@@ -14,11 +14,11 @@
     <meta property="og:title" content="Nasil Supply &amp; Logistics | Global Procurement, Supply &amp; Logistics">
     <meta property="og:description" content="Procurement, supply, warehousing, transport, and import-export coordination for clients worldwide, from Kampala, Uganda.">
     <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/og-image.png' %}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Nasil Supply &amp; Logistics | Global Procurement, Supply &amp; Logistics">
     <meta name="twitter:description" content="Procurement, supply, warehousing, transport, and import-export coordination for clients worldwide.">
-    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/og-image.png' %}">
 
     <script type="application/ld+json">
     {
@@ -49,9 +49,36 @@
 
     <link rel="stylesheet" href="{% static 'css/app-ui.css' %}">
     <link rel="stylesheet" href="{% static 'css/public.css' %}?v=20261220k">
+    <script type="application/json" id="site-finder-data">
+    [
+      {"title": "Home", "description": "Company overview and service highlights", "group": "Pages", "url": "{% url 'home' %}"},
+      {"title": "About Us", "description": "Who we are and how we work", "group": "Pages", "url": "{% url 'about' %}"},
+      {"title": "Our Services", "description": "Procurement, supply, storage, transport and import-export", "group": "Pages", "url": "{% url 'services' %}"},
+      {"title": "Procurement & Sourcing", "description": "Service detail on the services page", "group": "Services", "url": "{% url 'services' %}#procurement"},
+      {"title": "Supply Solutions", "description": "Service detail on the services page", "group": "Services", "url": "{% url 'services' %}#supply"},
+      {"title": "Warehousing & Storage", "description": "Service detail on the services page", "group": "Services", "url": "{% url 'services' %}#warehousing"},
+      {"title": "Transport & Distribution", "description": "Service detail on the services page", "group": "Services", "url": "{% url 'services' %}#transport"},
+      {"title": "Import & Export Support", "description": "Service detail on the services page", "group": "Services", "url": "{% url 'services' %}#import-export"},
+      {"title": "Tailored Logistics Coordination", "description": "Service detail on the services page", "group": "Services", "url": "{% url 'services' %}#custom-solutions"},
+      {"title": "Industries We Serve", "description": "Sectors and organisations we support", "group": "Pages", "url": "{% url 'industries' %}"},
+      {"title": "Global Coverage", "description": "Local, regional and international coordination", "group": "Pages", "url": "{% url 'coverage' %}"},
+      {"title": "Request a Quote", "description": "Send your supply and logistics requirements", "group": "Support", "url": "{% url 'quote' %}"},
+      {"title": "Contact Us", "description": "Phone, email and Kampala address", "group": "Support", "url": "{% url 'contact' %}"},
+      {"title": "Track a Shipment", "description": "Public shipment tracking", "group": "Support", "url": "{% url 'public_tracking' %}"},
+      {"title": "Customer Portal", "description": "Customer login", "group": "Support", "url": "{% url 'portal_login' %}"},
+      {"title": "Frequently Asked Questions", "description": "Answers to common logistics questions", "group": "Support", "url": "{% url 'faq' %}"},
+      {"title": "Privacy Policy", "description": "How information is collected and protected", "group": "Legal", "url": "{% url 'privacy' %}"},
+      {"title": "Terms & Conditions", "description": "Website and service terms", "group": "Legal", "url": "{% url 'terms' %}"},
+      {"title": "Cookie Policy", "description": "How cookies are used", "group": "Legal", "url": "{% url 'cookies' %}"},
+      {"title": "HTML Sitemap", "description": "Complete public page directory", "group": "Pages", "url": "{% url 'html_sitemap' %}"}
+    ]
+    </script>
+    {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
     <script src="{% static 'js/app-ui.js' %}" defer></script>
     <script src="{% static 'js/public-reveal.js' %}?v=20261220e" defer></script>
+    <link rel="stylesheet" href="{% static 'css/site-finder.css' %}">
+    <script src="{% static 'js/enterprise-ui.js' %}" defer></script>
   </head>
   <body class="website-app" data-page="{{ request.resolver_match.url_name }}">
     <a class="skip-link" href="#website-main">Skip to main content</a>
@@ -67,6 +94,18 @@
           <a href="{% url 'home' %}"><img src="{% static 'images/logo-header.png' %}" alt="Nasil Supply &amp; Logistics" class="site-brand-logo"></a>
           <div class="d-none d-xl-block">{% include "ui/public_nav.html" %}</div>
           <a href="{% url 'quote' %}" class="btn action">Request a quote <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+              <div class="site-finder" data-site-finder>
+                <button type="button" class="site-finder-toggle" id="site-finder-toggle" aria-label="Find a page or service" aria-controls="site-finder-panel" aria-expanded="false" data-finder-toggle>
+                  <i class="bi bi-search" aria-hidden="true"></i>
+                </button>
+                <div class="site-finder-panel" id="site-finder-panel" data-finder-panel hidden>
+                  <p class="site-finder-title">Find a page or service</p>
+                  <label class="visually-hidden" for="site-finder-input">Search public pages and service sections</label>
+                  <input type="search" id="site-finder-input" data-finder-input placeholder="Try “warehousing” or “quote”" autocomplete="off">
+                  <ul class="site-finder-results" data-finder-results aria-live="polite"></ul>
+                  <p class="site-finder-empty" data-finder-empty hidden>No matching pages found.</p>
+                </div>
+              </div>
           <button type="button" class="d-xl-none site-menu-toggle js-menu-toggle" aria-label="Open navigation" aria-controls="website-menu" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button>
         </div>
       </header>
@@ -109,6 +148,7 @@
           </div>
           <div class="legal">
             <span>&copy; {% now 'Y' %} Nasil Supply &amp; Logistics Ltd.</span>
+            <a href="{% url 'html_sitemap' %}">Site map</a>
             <a href="{% url 'privacy' %}">Privacy</a>
             <a href="{% url 'terms' %}">Terms</a>
             <a href="{% url 'cookies' %}">Cookies</a>

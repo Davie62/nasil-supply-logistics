@@ -4,6 +4,10 @@
 {% block title %}Global Coverage | Nasil Supply &amp; Logistics{% endblock %}
 {% block meta_description %}Nasil Supply &amp; Logistics provides global supply and logistics coverage, serving clients worldwide from our base in Kampala, Uganda.{% endblock %}
 
+{% block extra_head %}
+{% include "partials/breadcrumb_ld.html" with crumb="Global Coverage" %}
+{% endblock %}
+
 {% block content %}
 {% include "ui/page_cover.html" with title="Global coverage" crumb="Coverage" deck="Worldwide supply and logistics support, coordinated from our base in Kampala, Uganda." %}
 

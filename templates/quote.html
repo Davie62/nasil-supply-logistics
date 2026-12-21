@@ -4,6 +4,10 @@
 {% block title %}Request a Quote{% if selected_service %} - {{ selected_service.label }}{% endif %} | Nasil Supply &amp; Logistics{% endblock %}
 {% block meta_description %}Request a tailored quote from Nasil Supply &amp; Logistics for {% if selected_service %}{{ selected_service.label|lower }}{% else %}procurement, supply, warehousing, transport, and import-export{% endif %} services worldwide.{% endblock %}
 
+{% block extra_head %}
+{% include "partials/breadcrumb_ld.html" with crumb="Request a Quote" %}
+{% endblock %}
+
 {% block content %}
 <section class="page-cover" aria-labelledby="page-title">
   <div class="container">

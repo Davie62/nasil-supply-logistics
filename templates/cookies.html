@@ -3,6 +3,10 @@
 {% block title %}Cookie Policy | Nasil Supply &amp; Logistics{% endblock %}
 {% block meta_description %}Learn how Nasil Supply &amp; Logistics uses cookies and similar technologies on our website for essential functionality and security.{% endblock %}
 
+{% block extra_head %}
+{% include "partials/breadcrumb_ld.html" with crumb="Cookie Policy" %}
+{% endblock %}
+
 {% block content %}
 
 {% include "ui/page_cover.html" with title="Cookie policy" crumb="Cookie Policy" deck="How Nasil Supply & Logistics uses cookies and similar technologies for essential functionality, security, and sessions." %}
