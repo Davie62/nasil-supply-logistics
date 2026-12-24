@@ -1,11 +1,17 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import NoReverseMatch, reverse
+from django.utils import timezone
 
 from accounts.models import User
 from customers.models import Customer
+from dashboard.presentation import percentage_split
+from orders.services import add_line, save_order, transition_order
 from quotations.models import Quote
 from shipments.models import Shipment
+from core.test_commercial_fixtures import CommercialFixtureMixin
 from core.test_helpers import booked_shipment
 
 
@@ -43,7 +49,14 @@ class DashboardModuleTests(TestCase):
         self.assertNotContains(response, "Record Payment")
         self.assertNotContains(response, "Add Employee")
         self.assertNotContains(response, "Shipment status distribution")
+        self.assertNotContains(response, 'id="daily-bookings"')
         self.assertNotContains(response, "<span>Administrator</span>", html=True)
+        self.assertFalse(response.context["has_module_access"])
+        self.assertEqual(response.context["quick_actions"], [])
+        self.assertEqual(response.context["next_actions"], [])
+        self.assertEqual(response.context["workflow_steps"], [])
+        self.assertFalse(response.context["onboarding"]["show"])
+        self.assertContains(response, "Your account has no business module permissions")
 
     def test_chart_uses_actual_status_counts_including_cancelled(self):
         self.user.user_permissions.add(Permission.objects.get(codename="view_shipment"))
@@ -106,6 +119,12 @@ class DashboardOperationalDataTests(TestCase):
                 self.assertEqual(response.context["shipment_trend"]["total"], total)
                 self.assertEqual(response.context["range_days"], int(period))
                 self.assertEqual(len(response.context["shipment_trend"]["points"].split()), int(period))
+                daily = response.context["shipment_trend"]["daily"]
+                self.assertEqual(len(daily), int(period))
+                self.assertEqual(sum(item["count"] for item in daily), total)
+                self.assertEqual(daily[-1]["count"], 1)
+                expected_peak_date = timezone.localdate() if period == "7" else timezone.localdate() - timedelta(days=8)
+                self.assertEqual(response.context["shipment_trend"]["peak_date"], expected_peak_date)
         self.assertEqual(response.context["shipment_trend"]["peak"], 2)
 
     def test_invalid_date_ranges_fall_back_to_thirty_days(self):
@@ -174,3 +193,169 @@ class DashboardOperationalDataTests(TestCase):
         ContactMessage.objects.create(name="Unread", email="unread@example.com", subject="Enquiry", message="Hello")
         ContactMessage.objects.create(name="Read", email="read@example.com", subject="Enquiry", message="Hello", is_read=True)
         self.assertEqual(len(self.client.get(reverse("contact_message_list"), {"unread": "1"}).context["rows"]), 1)
+
+
+class PercentageSplitTests(TestCase):
+    def test_shares_use_largest_remainder_and_total_100(self):
+        self.assertEqual(percentage_split({"a": 1, "b": 1, "c": 1}, 3), {"a": 34, "b": 33, "c": 33})
+        self.assertEqual(percentage_split({"a": 1, "b": 2}, 3), {"a": 33, "b": 67})
+        self.assertEqual(percentage_split({"a": 1, "b": 1, "c": 1, "d": 1}, 4), {"a": 25, "b": 25, "c": 25, "d": 25})
+        cases = (
+            {"pending": 1, "in_transit": 1, "delivered": 1, "cancelled": 0},
+            {"pending": 7, "in_transit": 11, "delivered": 23, "cancelled": 2},
+            {"pending": 0, "in_transit": 0, "delivered": 5, "cancelled": 0},
+        )
+        for counts in cases:
+            shares = percentage_split(counts, sum(counts.values()))
+            self.assertEqual(sum(shares.values()), 100)
+            self.assertTrue(all(isinstance(value, int) for value in shares.values()))
+
+    def test_empty_counts_return_zero_without_division(self):
+        self.assertEqual(percentage_split({"pending": 0, "delivered": 0}, 0), {"pending": 0, "delivered": 0})
+
+
+class DashboardOverviewWidgetTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="overview-user", email="overview@example.com", is_staff=True)
+        self.customer = Customer.objects.create(full_name="Overview Customer", email="overview-customer@example.com", phone="0700000000")
+        self.client.force_login(self.user)
+
+    def grant(self, *codenames):
+        self.user.user_permissions.add(*Permission.objects.filter(codename__in=codenames))
+
+    def test_no_permission_account_gets_guidance_without_widgets(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.context["quick_actions"], [])
+        self.assertEqual(response.context["next_actions"], [])
+        self.assertEqual(response.context["workflow_steps"], [])
+        self.assertFalse(response.context["onboarding"]["show"])
+        self.assertNotIn("orders_snapshot", response.context)
+        self.assertContains(response, "Your account has no business module permissions")
+
+    def test_module_access_hides_empty_permission_alert(self):
+        self.grant("view_contactmessage")
+        response = self.client.get(reverse("dashboard"))
+        self.assertTrue(response.context["has_module_access"])
+
+    def test_first_run_onboarding_is_hidden_once_records_exist(self):
+        self.grant("view_shipment")
+        response = self.client.get(reverse("dashboard"))
+        self.assertTrue(response.context["onboarding"]["show"])
+        self.assertEqual(response.context["onboarding"]["total"], 1)
+        self.assertEqual(response.context["onboarding"]["completed"], 0)
+        self.assertEqual(response.context["onboarding"]["percent"], 0)
+
+        booked_shipment(self.customer)
+        response = self.client.get(reverse("dashboard"))
+        self.assertFalse(response.context["onboarding"]["show"])
+        self.assertEqual(response.context["onboarding"]["completed"], 1)
+
+    def test_onboarding_offers_read_only_destination_without_create_permission(self):
+        self.grant("view_order")
+        response = self.client.get(reverse("dashboard"))
+        onboarding = response.context["onboarding"]
+        self.assertTrue(onboarding["show"])
+        self.assertEqual(onboarding["steps"][0]["label"], "Create a customer order")
+        self.assertEqual(onboarding["steps"][0]["action_label"], "View orders")
+        self.assertEqual(onboarding["steps"][0]["url"], reverse("orders:orders_list"))
+
+    def test_quick_actions_only_include_permitted_creates(self):
+        self.grant("view_shipment", "view_quote", "view_customer", "view_order")
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.context["quick_actions"], [])
+
+        self.grant("add_shipment")
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual([item["label"] for item in response.context["quick_actions"]], ["New shipment"])
+        self.assertTrue(response.context["quick_actions"][0]["primary"])
+
+        self.grant("add_quote", "add_order", "add_customer")
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(
+            [item["label"] for item in response.context["quick_actions"]],
+            ["New shipment", "New quotation", "New customer", "New order"],
+        )
+
+    def test_next_actions_and_workflow_steps_follow_record_state(self):
+        self.grant("view_shipment")
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.context["next_actions"], [])
+        self.assertEqual(
+            [(step["title"], step["state"]) for step in response.context["workflow_steps"]],
+            [("Prepare dispatch", "clear"), ("Follow up deliveries", "clear")],
+        )
+
+        booked_shipment(self.customer, status="pending")
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual([item["key"] for item in response.context["next_actions"]], ["shipments_pending"])
+        self.assertEqual(response.context["workflow_steps"][0]["state"], "active")
+
+        booked_shipment(self.customer, status="in_transit")
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(
+            [item["key"] for item in response.context["next_actions"]],
+            ["shipments_pending", "shipments_transit"],
+        )
+        self.assertEqual([step["state"] for step in response.context["workflow_steps"]], ["active", "active"])
+
+    def test_workflow_steps_are_limited_to_permitted_modules(self):
+        self.grant("view_quote")
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(
+            [(step["title"], step["state"]) for step in response.context["workflow_steps"]],
+            [("Review quotations", "clear")],
+        )
+        self.assertEqual(response.context["next_actions"], [])
+
+
+class DashboardOrderSnapshotTests(CommercialFixtureMixin, TestCase):
+    def make_order(self, quote):
+        order = save_order(actor=self.maker, data={"quote": quote, "notes": ""})
+        add_line(actor=self.maker, record_id=order.pk, stock=self.stock, quantity_value=5, unit_price=20)
+        return order
+
+    def test_orders_snapshot_is_permission_gated_and_links_to_filtered_lists(self):
+        submitted = self.make_order(self.quote)
+        submitted = transition_order(actor=self.maker, record_id=submitted.pk, target="submitted")
+        second_quote = booked_shipment(self.customer).quote
+        approved = self.make_order(second_quote)
+        approved = transition_order(actor=self.maker, record_id=approved.pk, target="submitted")
+        transition_order(actor=self.approver, record_id=approved.pk, target="approved")
+
+        viewer = User.objects.create_user(username="order-viewer", email="viewer@example.com", is_staff=True)
+        viewer.user_permissions.add(Permission.objects.get(codename="view_order"))
+        self.client.force_login(viewer)
+        response = self.client.get(reverse("dashboard"))
+        snapshot = response.context["orders_snapshot"]
+        self.assertEqual(snapshot["total"], 2)
+        self.assertEqual(snapshot["submitted"], 1)
+        self.assertEqual(snapshot["approved"], 1)
+        self.assertEqual(snapshot["shipped"], 0)
+        self.assertEqual(
+            [(item["label"], item["count"], item["url"]) for item in snapshot["items"]],
+            [
+                ("Awaiting approval", 1, reverse("orders:orders_list") + "?status=submitted"),
+                ("Ready to fulfill", 1, reverse("orders:orders_list") + "?status=approved"),
+                ("In transit", 0, reverse("orders:orders_list") + "?status=shipped"),
+            ],
+        )
+        self.assertEqual(
+            [item["key"] for item in response.context["next_actions"]],
+            ["orders_submitted", "orders_approved"],
+        )
+
+        outsider = User.objects.create_user(username="order-outsider", email="order-outsider@example.com", is_staff=True)
+        self.client.force_login(outsider)
+        response = self.client.get(reverse("dashboard"))
+        self.assertNotIn("orders_snapshot", response.context)
+
+    def test_empty_orders_snapshot_shows_clear_workflow_state(self):
+        viewer = User.objects.create_user(username="order-tracker", email="tracker@example.com", is_staff=True)
+        viewer.user_permissions.add(Permission.objects.get(codename="view_order"))
+        self.client.force_login(viewer)
+        response = self.client.get(reverse("dashboard"))
+        self.assertTrue(response.context["orders_snapshot"]["total"] == 0)
+        self.assertEqual(
+            [(step["title"], step["state"]) for step in response.context["workflow_steps"]],
+            [("Orders", "clear")],
+        )
