@@ -12,3 +12,4 @@ pytest-django==4.14.0
 pytest-env==1.8.5
 coverage==7.17.3
 moto[s3]==5.2.5
+playwright==1.65.2

@@ -1,4 +1,6 @@
 from django.db import models
+from django.core.validators import FileExtensionValidator
+from core.validators import validate_file_size
 
 from core.models import BaseModel
 
@@ -31,6 +33,7 @@ class Company(BaseModel):
     address = models.TextField()
 
     logo = models.ImageField(
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"]), validate_file_size],
         upload_to="company/",
         blank=True,
         null=True

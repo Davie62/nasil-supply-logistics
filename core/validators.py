@@ -2,6 +2,8 @@ import re
 
 from django.core.exceptions import ValidationError
 
+MAX_IMAGE_SIZE = 2 * 1024 * 1024
+
 
 def validate_phone_number(value):
     """
@@ -45,3 +47,8 @@ def validate_company_code(value):
         raise ValidationError(
             "Codes cannot contain spaces."
         )
+
+
+def validate_file_size(value):
+    if value.size > MAX_IMAGE_SIZE:
+        raise ValidationError("Image file size must be no more than 2 MB.")

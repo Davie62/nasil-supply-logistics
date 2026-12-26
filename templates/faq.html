@@ -9,7 +9,7 @@
 
 {% block extra_head %}
 {% include "partials/breadcrumb_ld.html" with crumb="Frequently Asked Questions" %}
-<script type="application/ld+json">
+<script nonce="{{ csp_nonce }}" type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",

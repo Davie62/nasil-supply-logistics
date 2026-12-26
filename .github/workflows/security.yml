@@ -2,7 +2,7 @@ name: Security checks
 on:
   pull_request:
   push:
-    branches: [development, main, master]
+    branches: [development, main, master, fix/production-readiness]
   schedule:
     - cron: '15 5 * * 1'
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       DJANGO_DEBUG: 'true'
       DJANGO_DB_ENGINE: 'postgresql'
@@ -62,6 +62,52 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: python -m coverage run manage.py test --noinput
       - run: python -m coverage report
+      - name: Check production settings with disposable values
+        env:
+          DJANGO_DEBUG: 'false'
+          DJANGO_ALLOWED_HOSTS: staging.example.test
+          CELERY_BROKER_URL: rediss://localhost:6379/0
+          POSTGRES_SSLMODE: verify-full
+          AWS_STORAGE_BUCKET_NAME: test-private-media
+          AWS_S3_REGION_NAME: eu-central-1
+          DJANGO_HSTS_SECONDS: '31536000'
+          DJANGO_HSTS_INCLUDE_SUBDOMAINS: 'true'
+          DJANGO_HSTS_PRELOAD: 'true'
+        run: |
+          export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          export SECURITY_ENCRYPTION_KEYS="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+          python manage.py check --deploy --fail-level WARNING
+          python manage.py collectstatic --noinput --verbosity 0
+      - name: Restore an encrypted backup into an empty CI database
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: nasil
+          PGPASSWORD: nasil
+        run: |
+          export PATH="/usr/lib/postgresql/17/bin:$PATH"
+          export SECURITY_ENCRYPTION_KEYS="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+          python manage.py migrate --noinput
+          python manage.py seed_roles
+          python manage.py backup_database --output "$RUNNER_TEMP/nasil-backups"
+          createdb nasil_restore_ci
+          python manage.py restore_database "$RUNNER_TEMP"/nasil-backups/*.dump.enc --target-database nasil_restore_ci --confirm
+          expected=$(psql -d nasil -Atc "select count(*) from auth_group")
+          actual=$(psql -d nasil_restore_ci -Atc "select count(*) from auth_group")
+          test "$expected" -gt 0 && test "$actual" = "$expected"
+          POSTGRES_DB=nasil_restore_ci python manage.py migrate --check
+      - run: python -m scripts.local_preview --verify
+      - run: python -m playwright install --with-deps chromium firefox webkit
+      - run: npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund axe-core@4.14.1
+      - run: python manage.py test scripts.browser_smoke --noinput
+        env:
+          QA_BROWSER: chromium
+          QA_AXE: ${{ runner.temp }}/qa/node_modules/axe-core/axe.min.js
+      - run: python manage.py test scripts.browser_smoke --noinput
+        env:
+          QA_BROWSER: firefox
+      - run: python manage.py test scripts.browser_smoke --noinput
+        env:
+          QA_BROWSER: webkit
       - run: python -m pip_audit --vulnerability-service osv --timeout 60
   security:
     runs-on: windows-latest

@@ -127,3 +127,21 @@ Review existing grants before production; seeding deliberately does not revoke t
 Model-level permissions cover the current organization. Tenant/branch ownership,
 separate approval authority, least-privilege access to form choices, and administrator
 lockout policy require further design and testing before broader deployment.
+
+## Isolated testing and staging
+
+Run `python -m scripts.local_preview --verify` to migrate a fresh temporary SQLite database, seed synthetic commercial data and check the preview. Run `python -m scripts.local_preview` in an interactive terminal to choose a temporary password for `commercial-approver`. Open http://127.0.0.1:8010/accounts/login/ and enroll a test authenticator. Stop with Ctrl+C. This development preview binds to loopback, ignores the project's .env and discards its database and uploads on clean shutdown. Use synthetic data only.
+
+For cross-browser testing install requirements-development.txt and run `python -m playwright install chromium firefox webkit`. Set `DJANGO_DEBUG=true` and `QA_BROWSER` to each of chromium, firefox and webkit, then run `python manage.py test scripts.browser_smoke --noinput`. The browser suite uses Django's disposable database. Set `QA_AXE` to the local axe-core 4.14.1 axe.min.js path to enable the accessibility gate. Never point the test runner at production.
+
+### Private staging with external dependencies
+
+The staging Compose file requires Docker Compose, a dedicated empty PostgreSQL 17 database named `nasil_staging`, isolated TLS Redis 7, and a private staging S3 bucket. Do not reuse production accounts, keys, data or queue endpoints.
+
+1. Create the ignored file `.env.staging.local` from .env.example. Set fresh DJANGO_SECRET_KEY and SECURITY_ENCRYPTION_KEYS, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_USER, POSTGRES_PASSWORD, CELERY_BROKER_URL with rediss, AWS_STORAGE_BUCKET_NAME, AWS_S3_REGION_NAME and dedicated storage credentials. Use a role or protected credential injection. Confirm the database role is restricted to staging. The service names and fixed proxy subnet are defined in compose.staging.yaml.
+2. Run `docker compose -f compose.staging.yaml config --quiet`. Verify the services are isolated before running `docker compose -f compose.staging.yaml up -d --build`. Preparation runs migrations, role seeding and static collection. External deliveries stay disabled. Password reset and registration delivery require a separate provider sandbox test.
+3. Use the staging Caddy local CA for this test client only. Verify https://localhost:8443/healthz and /readyz, static assets, MFA, worker heartbeat and a synthetic upload across restarts. Keep HSTS opt-in until the real hostname and subdomains are verified. CI tests HSTS settings against disposable names only.
+4. Before a release, use a protected PostgreSQL client host with matching pg_dump and pg_restore to run backup_database. Create an empty isolated restore target and run restore_database with --target-database and --confirm. Verify record counts and media separately. The CI drill exercises this against disposable databases. Run check_operational_health --strict and retain the output outside the web root.
+5. Stop with `docker compose -f compose.staging.yaml down`. The external database, queue, bucket and Caddy CA persist. Roll back using the previous verified application revision with a separately verified restore if schema compatibility requires it.
+
+Before any security exercise record the authorized environment, participants, test window and data boundaries. Establish monitoring and a verified rollback point. Stop on unexpected external delivery, real data, sustained service errors or loss of monitoring. Use synthetic accounts with different roles and review redacted application alerts after the exercise.

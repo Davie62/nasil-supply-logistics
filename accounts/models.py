@@ -1,5 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.core.validators import FileExtensionValidator
+from core.validators import validate_file_size
 
 from organization.models import Branch, Department
 
@@ -78,6 +80,7 @@ class EmployeeProfile(models.Model):
     )
 
     profile_photo = models.ImageField(
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"]), validate_file_size],
         upload_to="employees/",
         blank=True,
         null=True

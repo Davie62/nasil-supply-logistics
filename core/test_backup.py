@@ -256,14 +256,22 @@ class DatabaseHelperTests(BackupFileMixin, SimpleTestCase):
 
     def test_sqlite_dump_copies_the_file(self):
         source = self.directory / "db.sqlite3"
-        source.write_bytes(b"sqlite database")
+        import sqlite3
+        live = sqlite3.connect(source)
+        self.addCleanup(live.close)
+        live.execute("PRAGMA journal_mode=WAL")
+        live.execute("CREATE TABLE events (id INTEGER)")
+        live.execute("INSERT INTO events VALUES (27)")
+        live.commit()
         config = {"ENGINE": "django.db.backends.sqlite3", "NAME": str(source)}
 
         with mock.patch("core.backup.database_config", return_value=config):
             engine = backup.dump_database(self.directory / "copy.dump")
 
         self.assertEqual(engine, "sqlite")
-        self.assertEqual((self.directory / "copy.dump").read_bytes(), b"sqlite database")
+        snapshot = sqlite3.connect(self.directory / "copy.dump")
+        self.addCleanup(snapshot.close)
+        self.assertEqual(snapshot.execute("SELECT id FROM events").fetchall(), [(27,)])
 
     def test_sqlite_dump_rejects_a_missing_database(self):
         config = {"ENGINE": "django.db.backends.sqlite3", "NAME": str(self.directory / "absent.sqlite3")}

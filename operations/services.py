@@ -211,7 +211,7 @@ def validate_evidence(upload):
             raise ValidationError("Upload a valid unencrypted PDF with up to 30 pages.")
         return content, "application/pdf", "delivery-evidence.pdf"
     try:
-        with Image.open(BytesIO(content)) as picture:
+        with Image.open(BytesIO(content), formats=("PNG", "JPEG")) as picture:
             if picture.format not in {"PNG", "JPEG"} or picture.width * picture.height > 16000000:
                 raise ValueError()
             kind = picture.format

@@ -29,13 +29,13 @@ class Command(BaseCommand):
         parser.add_argument(
             "--confirm",
             action="store_true",
-            help="Required. Acknowledges that the target database will be dropped and recreated.",
+            help="Required. Acknowledges that matching objects in the isolated target will be replaced.",
         )
 
     def handle(self, *args, **options):
         if not options["confirm"]:
             raise CommandError(
-                "Refusing to restore without --confirm. The target database will be dropped and recreated."
+                "Refusing to restore without --confirm. Matching objects in the isolated target will be replaced."
             )
         source = Path(options["backup"])
         config = backup.database_config()

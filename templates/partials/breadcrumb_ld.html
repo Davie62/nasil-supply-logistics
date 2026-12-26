@@ -2,7 +2,7 @@
 BreadcrumbList structured data for inner pages.
 Usage: include "partials/breadcrumb_ld.html" with crumb="About Us".
 {% endcomment %}
-<script type="application/ld+json">
+<script nonce="{{ csp_nonce }}" type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",

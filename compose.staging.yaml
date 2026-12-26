@@ -1,0 +1,66 @@
+name: nasil-staging
+x-runtime: &runtime
+  build: .
+  env_file: .env.staging.local
+  environment:
+    DJANGO_DEBUG: "false"
+    DJANGO_DB_ENGINE: postgresql
+    POSTGRES_DB: nasil_staging
+    POSTGRES_DATABASE: nasil_staging
+    POSTGRES_SSLMODE: verify-full
+    DJANGO_ALLOWED_HOSTS: localhost
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://localhost:8443
+    PUBLIC_SITE_URL: https://localhost:8443
+    DJANGO_TRUST_PROXY: "true"
+    SECURITY_TRUSTED_PROXY_NETWORKS: "172.29.49.2/32"
+    SECURITY_REQUIRE_STAFF_MFA: "true"
+    HEALTHCHECK_BROKER: "true"
+    MEDIA_STORAGE_BACKEND: s3
+    NOTIFICATIONS_DELIVERY_ENABLED: "false"
+    INTEGRATIONS_DELIVERY_ENABLED: "false"
+    PYTHON_DOTENV_DISABLED: "1"
+  networks: [private]
+services:
+  prepare:
+    <<: *runtime
+    command: ["sh", "-ec", "python manage.py check --deploy && python manage.py migrate --noinput && python manage.py seed_roles && python manage.py collectstatic --noinput"]
+    volumes: ["static:/app/staticfiles"]
+  web:
+    <<: *runtime
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from django.test import Client; import django,os; os.environ['DJANGO_SETTINGS_MODULE']='backend.settings'; django.setup(); import sys; sys.exit(Client(HTTP_HOST='localhost').get('/readyz',secure=True).status_code != 200)"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+  worker:
+    <<: *runtime
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+    command: ["celery", "-A", "backend", "worker", "-l", "INFO", "--concurrency=2"]
+  beat:
+    <<: *runtime
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+    command: ["celery", "-A", "backend", "beat", "-l", "INFO", "--schedule=/tmp/nasil-beat"]
+  proxy:
+    image: caddy:2-alpine
+    depends_on:
+      web: {condition: service_healthy}
+    networks:
+      private:
+        ipv4_address: 172.29.49.2
+    ports: ["127.0.0.1:8443:8443"]
+    volumes:
+      - ./deploy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - static:/srv/static:ro
+      - certificates:/data
+networks:
+  private:
+    ipam:
+      config:
+        - subnet: 172.29.49.0/24
+volumes:
+  static:
+  certificates:

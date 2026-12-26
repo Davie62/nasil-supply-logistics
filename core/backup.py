@@ -10,6 +10,8 @@ import json
 import os
 import re
 import shutil
+import sqlite3
+from contextlib import closing
 import subprocess
 from datetime import datetime, timezone as datetime_timezone
 from pathlib import Path
@@ -219,7 +221,10 @@ def dump_database(destination):
         source = Path(config["NAME"])
         if not source.exists() or not source.is_file():
             raise BackupError(f"SQLite database not found: {source}.")
-        shutil.copyfile(source, destination)
+        # Include committed WAL pages even when another connection is open.
+        with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as live:
+            with closing(sqlite3.connect(destination)) as snapshot:
+                live.backup(snapshot)
         return engine
     command = [
         "pg_dump",
@@ -260,6 +265,7 @@ def restore_database(source, target_name=None, target_path=None):
         raise BackupError("Refusing to restore into the live database.")
     command = [
         "pg_restore",
+        "--single-transaction",
         "--clean",
         "--if-exists",
         "--no-owner",

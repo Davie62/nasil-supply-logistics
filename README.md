@@ -103,6 +103,8 @@ profiles always use their department's branch.
 
 ## Verification
 
+For a disposable preview with synthetic data, run `python -m scripts.local_preview`. See [staging instructions](DEPLOYMENT.md#isolated-testing-and-staging) and the [readiness report](PRODUCTION_READINESS_REPORT.md).
+
 ```powershell
 $env:DJANGO_DEBUG = 'true'
 python manage.py test

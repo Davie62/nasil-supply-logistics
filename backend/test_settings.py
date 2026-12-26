@@ -1,6 +1,7 @@
 """Configuration is evaluated independently of the running Django process."""
 import os
 import runpy
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -9,6 +10,13 @@ from django.test import SimpleTestCase
 
 
 class DeploymentConfigurationTests(SimpleTestCase):
+    def setUp(self):
+        from security_controls.config import local_key
+
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch("security_controls.config.local_key",
+                                side_effect=lambda _, name, generate: local_key(Path(root), name, generate)))
+
     def settings(self, **environment):
         # settings.py loads the developer's .env file, which would otherwise
         # refill the cleared environment and silently defeat these checks.

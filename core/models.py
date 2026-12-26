@@ -7,6 +7,23 @@ from django.utils import timezone
 
 
 
+class AuditLog(models.Model):
+    """Legacy request events, kept separate from workflow AuditRecord history."""
+
+    action = models.CharField(max_length=80, db_index=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="audit_logs",
+    )
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["action", "created_at"], name="core_auditl_action_29a2bf_idx")]
+
+
 class BaseModel(models.Model):
     objects = ActiveManager()
     all_objects = AllObjectsManager()

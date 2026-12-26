@@ -6,7 +6,7 @@
 
 {% block extra_head %}
 {% include "partials/breadcrumb_ld.html" with crumb="Our Services" %}
-<script type="application/ld+json">
+<script nonce="{{ csp_nonce }}" type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "ItemList",
