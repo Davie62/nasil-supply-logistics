@@ -148,3 +148,11 @@ Review existing grants before production; seeding deliberately does not revoke t
 Model-level permissions cover the current organization. Tenant/branch ownership,
 separate approval authority, least-privilege access to form choices, and administrator
 lockout policy require further design and testing before broader deployment.
+
+### Runtime audit and system events
+
+NASIL writes UTC JSON lines to `.local/logs/audit.jsonl` in each checkout. The active file rotates at 5 MiB with five backups. Restrict the directory to the service account. For persistent container logs mount a private, writable volume at `/app/.local/logs` on a filesystem supporting file locks. Forward structured console output to a protected collector for multi-host or ephemeral deployments. Monitor stderr for `audit_file_unavailable`. The application keeps serving if the file is unavailable. This is operational history, not a tamper-proof archive.
+
+The file combines Django and Python application events at INFO or above (subject to DJANGO_LOG_LEVEL), security events and committed audit record references. Query the existing authorized audit views for business details. Free-form messages, exception text, headers, bodies and query strings are omitted. Test runs use temporary log files. OS, reverse proxy and Supabase server logs require separate collection.
+
+The passive framework_user_agent event means an inbound header matched one of the selected ThreatDefence framework-user-agents signatures. Treat it as a lead only. No requests are blocked and no headers are sent externally. The revision is pinned in security_controls/detections.py with the MIT notice alongside. Review upstream data manually before updating the constants. Do not execute feed scripts. Sentinel summarizes available local logs via `sentinel logs`. Retention and rotation can limit coverage of the reported windows.

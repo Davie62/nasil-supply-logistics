@@ -1,10 +1,22 @@
 """Synchronous audit writes roll back with the enclosing business transaction."""
+import logging
+from django.db import transaction
 from django.db.models.signals import pre_save, post_save
 from django.dispatch import receiver
 
 from quotations.models import Quote
 from shipments.models import Shipment
 from .models import AuditRecord
+
+
+@receiver(post_save, sender=AuditRecord)
+def audit_committed(sender, instance, created, raw=False, using="default", **kwargs):
+    if created and not raw:
+        fields = {"audit_model": sender.__name__, "audit_pk": str(instance.pk)}
+        transaction.on_commit(
+            lambda: logging.getLogger("nasil.audit").info("audit_record_created", extra=fields),
+            using=using, robust=True,
+        )
 
 
 def snapshot(instance):

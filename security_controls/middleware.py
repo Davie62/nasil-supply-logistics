@@ -8,6 +8,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.utils.deprecation import MiddlewareMixin
 from .events import current_request, security_event
+from .detections import observe_agent
 from .mfa import mfa_verified, requires_mfa
 from .models import MFAProfile
 from .validators import clean_text, positive_integer
@@ -22,6 +23,7 @@ class RequestGuardMiddleware:
         request.csp_nonce = secrets.token_urlsafe(24)
         token = current_request.set(request)
         try:
+            observe_agent(request)
             try:
                 self.validate(request)
             except (ValidationError, SuspiciousOperation, ValueError):

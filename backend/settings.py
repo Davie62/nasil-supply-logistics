@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 import os
+import sys
+import tempfile
 import json
 import ipaddress
 import secrets
@@ -399,3 +401,18 @@ LOGGING["handlers"]["security_console"] = {"class": "logging.StreamHandler", "fo
 LOGGING["loggers"]["nasil.security"] = {"handlers": ["security_console"], "level": "INFO", "propagate": False}
 if not DEBUG:
     LOGGING["handlers"]["console"]["formatter"] = "security_json"
+
+# Keep runtime logs outside static, media and backup exports.
+AUDIT_LOG_FILE = BASE_DIR / ".local" / "logs" / "audit.jsonl"
+if "test" in sys.argv or "pytest" in sys.modules:
+    _test_logs = tempfile.TemporaryDirectory(prefix="nasil-test-")
+    AUDIT_LOG_FILE = Path(_test_logs.name) / "audit.jsonl"
+LOGGING["handlers"]["audit"] = {
+    "class": "security_controls.logging.AuditFileHandler",
+    "filename": str(AUDIT_LOG_FILE), "formatter": "security_json", "level": "INFO",
+}
+for config in (LOGGING["root"], *LOGGING["loggers"].values()):
+    config["handlers"].append("audit")
+LOGGING["loggers"]["django.server"] = {
+    "handlers": ["console", "audit"], "level": "INFO", "propagate": False,
+}
