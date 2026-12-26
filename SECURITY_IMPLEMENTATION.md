@@ -177,3 +177,15 @@ with a verified backup and preservation checks across 54 existing tables. Browse
 QA used a separate database and synthetic user for MFA enrollment, recovery and
 session revocation. Production HSTS subdomain/preload checks deliberately warn until
 the operator has verified HTTPS coverage and enabled those policies.
+
+### Temporary dependency audit decision (2026-12-26)
+
+Both development CI jobs run python scripts/dependency_audit.py against installed
+packages. The full pip-audit result remains visible. Only Pillow 13.0.0 with
+[CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) is eligible
+for a warning until 2027-01-09 22:00 Nairobi time. The application does not use
+ImageMath. The warning becomes blocking at expiry, when OSV lists a fix, or
+when a tracked Python source references the affected module. The source guard
+checks literal references and cannot rule out indirect or dynamic use.
+Other findings and audit failures block immediately. Upgrade Pillow and remove
+the exception after verifying a patched release. Sentinel continues reporting it.

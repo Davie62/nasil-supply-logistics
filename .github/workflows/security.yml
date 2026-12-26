@@ -62,7 +62,9 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: python -m coverage run manage.py test --noinput
       - run: python -m coverage report
-      - run: python -m pip_audit --vulnerability-service osv --timeout 60
+      - run: python -m unittest discover -s scripts -p test_dependency_audit.py
+      - name: Audit installed packages against OSV
+        run: python scripts/dependency_audit.py
   security:
     runs-on: windows-latest
     timeout-minutes: 25
@@ -83,4 +85,6 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test --noinput
-      - run: python -m pip_audit --vulnerability-service osv --timeout 60
+      - run: python -m unittest discover -s scripts -p test_dependency_audit.py
+      - name: Audit installed packages against OSV
+        run: python scripts/dependency_audit.py
